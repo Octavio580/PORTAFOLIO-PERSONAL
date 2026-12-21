@@ -26,37 +26,84 @@
   }
   $("#btnTema").addEventListener("click", () => cambiarTema());
 
-  /* ---------- Menú móvil ---------- */
-  const navLinks = $("#navLinks");
-  const btnMenu = $("#btnMenu");
-  btnMenu.addEventListener("click", () => {
-    const abierto = navLinks.classList.toggle("abierto");
-    btnMenu.setAttribute("aria-expanded", String(abierto));
-    btnMenu.textContent = abierto ? "✕" : "☰";
-  });
-  $$("a", navLinks).forEach((a) =>
-    a.addEventListener("click", () => {
-      navLinks.classList.remove("abierto");
-      btnMenu.setAttribute("aria-expanded", "false");
-      btnMenu.textContent = "☰";
-    })
-  );
-
-  /* ---------- Scroll: barra, nav, sección activa ---------- */
-  const nav = $("#nav");
+  /* ---------- El mundo horizontal: dominios uno al lado del otro ---------- */
+  const mundo = $("#mundo");
+  const dominios = $$(".dominio", mundo);
   const barra = $("#barraProgreso");
-  const secciones = $$("main section[id]");
-  function alHacerScroll() {
-    const y = scrollY;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    barra.style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
-    nav.classList.toggle("con-fondo", y > 40);
-    let actual = "";
-    secciones.forEach((s) => { if (s.offsetTop - 120 <= y) actual = s.id; });
-    $$("a", navLinks).forEach((a) => a.classList.toggle("activo", a.getAttribute("href") === "#" + actual));
+  const etiqueta = $("#dominioActual");
+  const enlacesMapa = $$("#mapaLista a");
+  const flechaIzq = $("#flechaIzq"), flechaDer = $("#flechaDer");
+  let indiceActual = -1;
+
+  function indiceVisible() { return Math.round(mundo.scrollLeft / mundo.clientWidth); }
+  function irA(i) {
+    i = Math.max(0, Math.min(dominios.length - 1, i));
+    mundo.scrollTo({ left: i * mundo.clientWidth, behavior: sinMovimiento ? "auto" : "smooth" });
   }
-  addEventListener("scroll", alHacerScroll, { passive: true });
-  alHacerScroll();
+  function alViajar() {
+    const max = mundo.scrollWidth - mundo.clientWidth;
+    barra.style.width = (max > 0 ? (mundo.scrollLeft / max) * 100 : 0) + "%";
+    const i = indiceVisible();
+    if (i === indiceActual) return;
+    indiceActual = i;
+    etiqueta.textContent = dominios[i].dataset.nombre;
+    enlacesMapa.forEach((a, k) => a.classList.toggle("activo", k === i));
+    flechaIzq.disabled = i === 0;
+    flechaDer.disabled = i === dominios.length - 1;
+    try { history.replaceState(null, "", "#" + dominios[i].id); } catch (e) {}
+  }
+  mundo.addEventListener("scroll", alViajar, { passive: true });
+
+  // Cualquier enlace interno (#proyectos, #contacto…) viaja de lado
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const destino = dominios.findIndex((d) => "#" + d.id === a.getAttribute("href"));
+    if (destino < 0) return;
+    e.preventDefault();
+    irA(destino);
+  });
+  flechaIzq.addEventListener("click", () => irA(indiceActual - 1));
+  flechaDer.addEventListener("click", () => irA(indiceActual + 1));
+
+  // La rueda del mouse mueve el mundo de lado, salvo que el dominio tenga más contenido abajo
+  let ultimaRueda = 0;
+  mundo.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const d = dominios[indiceActual];
+    const puedeBajar = d.scrollTop + d.clientHeight < d.scrollHeight - 2;
+    const puedeSubir = d.scrollTop > 2;
+    if ((e.deltaY > 0 && puedeBajar) || (e.deltaY < 0 && puedeSubir)) return;
+    e.preventDefault();
+    const ahora = performance.now();
+    if (ahora - ultimaRueda < 650 || Math.abs(e.deltaY) < 4) return;
+    ultimaRueda = ahora;
+    irA(indiceActual + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: false });
+
+  // Teclado: flechas, AvPág/RePág, Inicio/Fin
+  addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input, textarea, dialog")) return;
+    const pasos = { ArrowRight: 1, ArrowLeft: -1, PageDown: 1, PageUp: -1 };
+    if (e.key in pasos) { e.preventDefault(); irA(indiceActual + pasos[e.key]); }
+    else if (e.key === "Home") irA(0);
+    else if (e.key === "End") irA(dominios.length - 1);
+  });
+
+  // Entrar directo a un dominio desde un enlace (#proyectos, por ejemplo)
+  (function () {
+    const k = dominios.findIndex((d) => "#" + d.id === location.hash);
+    if (k > 0) requestAnimationFrame(() => mundo.scrollTo({ left: k * mundo.clientWidth, behavior: "auto" }));
+  })();
+  addEventListener("resize", () => mundo.scrollTo({ left: Math.max(0, indiceActual) * mundo.clientWidth, behavior: "auto" }));
+  alViajar();
+
+  /* ---------- El Trono: muestra img/trono.jpg si existe ---------- */
+  (function () {
+    const img = $("#tronoImg");
+    img.addEventListener("load", () => { img.hidden = false; $("#tronoFigura").classList.add("con-imagen"); });
+    img.src = "img/trono.jpg";
+  })();
 
   /* ---------- Texto que se escribe solo ---------- */
   const frases = [
@@ -293,12 +340,12 @@
     try { visto = sessionStorage.getItem("arranque") === "1"; } catch (e) {}
     if (visto || sinMovimiento) { capa.remove(); return; }
     const lineas = [
-      "> Iniciando RussexTech OS v3.0…",
+      "> Abriendo las puertas del mundo…",
       "> Cargando módulos: java · sql · web ……… OK",
-      "> Calibrando interfaz holográfica ……… OK",
+      "> Grabando runas en el código ……… OK",
       "> Ubicación: Santa Rosa, El Oro, EC ……… OK",
-      "> Escaneando proyectos: " + PROYECTOS.length + " encontrados",
-      "> Bienvenido. Sistema en línea.",
+      "> Reinos conquistados: " + PROYECTOS.length,
+      "> Bienvenido. Los siete dominios te esperan.",
     ];
     let i = 0, terminado = false;
     function cerrar() {
@@ -538,6 +585,9 @@
     ayuda: () =>
       "Comandos disponibles:\n" +
       "  sobremi       quién soy\n" +
+      "  mapa          los siete dominios\n" +
+      "  ir <n>        viaja a un dominio\n" +
+      "  trono         ve directo al Trono\n" +
       "  proyectos     lista de proyectos\n" +
       "  abrir <n>     detalles del proyecto n\n" +
       "  habilidades   mi stack\n" +
@@ -567,6 +617,14 @@
     fiesta: () => { confeti(); return ["🎉 ¡Que empiece la fiesta!", "ok"]; },
     fecha: () => new Date().toLocaleString("es-EC", { dateStyle: "full", timeStyle: "short" }),
     musica: () => { const antes = Reproductor.sonando; alternarMusica(); return [antes ? "♪ Apagando música…" : "♪ Encendiendo música…", "ok"]; },
+    trono: () => { irA(dominios.length - 1); return ["Viajando al Trono…", "ok"]; },
+    mapa: () => dominios.map((d, k) => "  " + (k + 1) + ". " + d.dataset.nombre).join("\n") + "\nUsa: ir <número>",
+    ir: (n) => {
+      const k = Number(n) - 1;
+      if (!dominios[k]) return ["Uso: ir <1-" + dominios.length + ">", "err"];
+      irA(k);
+      return ["Viajando a " + dominios[k].dataset.nombre + "…", "ok"];
+    },
     sudo: () => ["Buen intento, pana. No tienes permisos de root aquí 😏", "err"],
     hola: () => "¡Qué más, ñaño! Escribe 'ayuda' para ver qué puedo hacer.",
   };
@@ -588,7 +646,7 @@
     if (r == null) return;
     Array.isArray(r) ? linea(r[0], r[1]) : linea(r);
   }
-  linea("Bienvenido a RussexTech OS v3.0 · interfaz holográfica en línea", "ok");
+  linea("Bienvenido a RussexTech OS · edición imperial ᛟ", "ok");
   linea("Escribe 'ayuda' para ver los comandos.");
   entrada.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { ejecutar(entrada.value); entrada.value = ""; }
