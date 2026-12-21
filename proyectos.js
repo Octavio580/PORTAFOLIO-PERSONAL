@@ -6,6 +6,27 @@
  */
 const PROYECTOS = [
   {
+    id: "simulador-avl",
+    titulo: "Simulador de Árbol AVL",
+    icono: "🌳",
+    categoria: "escritorio",
+    anio: "2026",
+    imagen: "img/simulador-avl.jpg",
+    resumen:
+      "Simulador visual en Java que dibuja el árbol AVL paso a paso: inserta, busca y elimina nodos mostrando cada rotación y su factor de equilibrio.",
+    detalle: [
+      "Dibuja el árbol con el factor de equilibrio (FE) de cada nodo y colorea los nodos nuevos, rotados, visitados y encontrados.",
+      "Explica cada operación: el camino recorrido, el desbalance detectado y la rotación aplicada (simple o doble).",
+      "Muestra en vivo nodos, hojas, altura, menor y mayor, además de los recorridos preorden, inorden, postorden y por niveles.",
+      "Botón Deshacer con una pila de copias del árbol e historial de operaciones guardado en una cola, ambos con TADs propios.",
+      "Valida la entrada: rechaza decimales, letras, duplicados y números fuera del rango de int.",
+      "Proyecto en equipo (Grupo 6) con Steven Loja, Saad Benítez y Juan Saenz.",
+    ],
+    tecnologias: ["Java", "Swing", "MVC", "Estructuras de datos", "NetBeans"],
+    repo: "",
+    demo: "",
+  },
+  {
     id: "mesa360",
     titulo: "MESA360 · Menú QR para todos",
     icono: "🍽️",

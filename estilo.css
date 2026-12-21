@@ -224,7 +224,7 @@ section { padding: 100px 0; }
 
 /* Modal */
 .modal {
-  margin: auto; max-width: 620px; width: calc(100% - 32px); padding: 34px; border-radius: 20px;
+  margin: auto; max-height: 90vh; overflow-y: auto; max-width: 620px; width: calc(100% - 32px); padding: 34px; border-radius: 20px;
   background: var(--fondo-2); color: var(--texto); border: 1px solid var(--borde); box-shadow: var(--sombra);
 }
 .modal::backdrop { background: rgba(5, 8, 20, 0.65); backdrop-filter: blur(4px); }
@@ -233,6 +233,8 @@ section { padding: 100px 0; }
 .modal-cerrar { position: absolute; top: 14px; right: 14px; background: none; border: 0; color: var(--texto-2); font-size: 1.2rem; cursor: pointer; width: 36px; height: 36px; border-radius: 10px; }
 .modal-cerrar:hover { background: var(--superficie); color: var(--texto); }
 .modal-icono { font-size: 3rem; }
+.modal-img { display: block; width: 100%; border-radius: 12px; border: 1px solid var(--borde); margin-bottom: 8px; }
+.proyecto-portada img { object-position: center 30%; }
 .modal h3 { font-size: 1.5rem; margin: 6px 0 2px; }
 .modal-anio { color: var(--texto-3); font-family: var(--mono); font-size: 0.85rem; margin-bottom: 16px; }
 .modal ul { padding-left: 20px; color: var(--texto-2); display: grid; gap: 8px; margin-bottom: 18px; }

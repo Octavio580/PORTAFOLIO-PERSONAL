@@ -124,7 +124,7 @@
     cuerpo.appendChild(crear("p", "", p.resumen));
     cuerpo.appendChild(tags(p.tecnologias));
     const links = crear("div", "proyecto-links");
-    links.appendChild(enlace(p.repo, "Código →"));
+    if (p.repo) links.appendChild(enlace(p.repo, "Código →"));
     if (p.demo) links.appendChild(enlace(p.demo, "Demo en vivo ↗"));
     cuerpo.appendChild(links);
 
@@ -144,14 +144,21 @@
 
   const modal = $("#modal");
   function abrirModal(p) {
-    $("#modalIcono").textContent = p.icono;
+    const ic = $("#modalIcono");
+    ic.replaceChildren();
+    if (p.imagen) {
+      const img = crear("img", "modal-img");
+      img.src = p.imagen; img.alt = "Captura de " + p.titulo;
+      ic.appendChild(img);
+    } else ic.textContent = p.icono;
     $("#modalTitulo").textContent = p.titulo;
     $("#modalAnio").textContent = p.anio;
     const ul = $("#modalDetalle");
     ul.replaceChildren(...p.detalle.map((d) => crear("li", "", d)));
     $("#modalTags").replaceWith(Object.assign(tags(p.tecnologias), { id: "modalTags" }));
     const l = $("#modalLinks");
-    l.replaceChildren(enlace(p.repo, "Ver código", "btn btn-secundario"));
+    l.replaceChildren();
+    if (p.repo) l.appendChild(enlace(p.repo, "Ver código", "btn btn-secundario"));
     if (p.demo) l.appendChild(enlace(p.demo, "Abrir demo ↗", "btn btn-primario"));
     modal.showModal();
   }
