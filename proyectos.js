@@ -27,6 +27,25 @@ const PROYECTOS = [
     demo: "",
   },
   {
+    id: "hoteles",
+    titulo: "Sistema de Gestión Hotelera",
+    icono: "🏨",
+    categoria: "escritorio",
+    anio: "2025–2026",
+    resumen:
+      "Aplicación de escritorio en Java con MySQL para administrar hoteles: habitaciones, clientes, reservas, check-in, check-out, facturas y reportes.",
+    detalle: [
+      "Módulos para hoteles, habitaciones, clientes, empleados (recepcionistas y personal de limpieza), reservas, check-in y check-out.",
+      "Inicio de sesión, información general y políticas de cada hotel.",
+      "Facturas y reportes en PDF (clientes, empleados, habitaciones, hoteles y reservas) hechos con JasperReports.",
+      "Base de datos MySQL con 11 tablas, diseñada en MySQL Workbench, y acceso a datos con clases DAO.",
+      "Interfaz Swing con selector de fechas JCalendar, organizada en capas: Entidades, Datos, Controladores y Presentación.",
+    ],
+    tecnologias: ["Java", "Swing", "MySQL", "JasperReports", "Maven", "NetBeans"],
+    repo: "",
+    demo: "",
+  },
+  {
     id: "mesa360",
     titulo: "MESA360 · Menú QR para todos",
     icono: "🍽️",
