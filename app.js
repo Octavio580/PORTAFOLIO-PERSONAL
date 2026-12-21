@@ -422,7 +422,7 @@
   /* Si existe musica/fondo.mp3 se usa esa canción; si no, suena el sintetizador. */
   const Cancion = (function () {
     const audio = new Audio("musica/fondo.mp3");
-    audio.loop = true; audio.preload = "none"; audio.volume = 0;
+    audio.loop = true; audio.preload = "auto"; audio.volume = 0;
     let sonando = false, fade;
     function volumen(destino, ms) {
       clearInterval(fade);
@@ -437,10 +437,11 @@
     }
     return {
       get sonando() { return sonando; },
+      reset() { sonando = false; audio.pause(); },
       async alternar() {
         sonando = !sonando;
         if (sonando) {
-          await audio.play();
+          try { await audio.play(); } catch (e) { sonando = false; throw e; }
           volumen(0.45, 1500);
         } else {
           await volumen(0, 600);
@@ -472,7 +473,49 @@
       return on;
     } catch (e) { toast("Tu navegador no permitió el audio"); return false; }
   }
-  btnMusica.addEventListener("click", alternarMusica);
+  btnMusica.addEventListener("click", () => {
+    alternarMusica().then((on) => { try { localStorage.setItem("musica", on ? "on" : "off"); } catch (e) {} });
+  });
+
+  /* Arranque automático: intenta sonar apenas carga la página. Si el navegador
+     lo bloquea (política de autoplay), empieza con la primera interacción
+     del visitante: un clic, un toque o una tecla en cualquier parte. */
+  (function () {
+    let pref = "on";
+    try { pref = localStorage.getItem("musica") || "on"; } catch (e) {}
+    if (pref === "off") return;
+    const eventos = ["pointerdown", "keydown", "touchstart"];
+    let hecho = false;
+    function quitar() { eventos.forEach((ev) => removeEventListener(ev, alInteractuar, true)); }
+    async function intentar(silencioso) {
+      if (hecho || Reproductor.sonando) return true;
+      try {
+        if (usarCancion) { if (!(await Cancion.alternar())) return false; }
+        else return false;
+        hecho = true; quitar();
+        btnMusica.setAttribute("aria-pressed", "true");
+        btnMusica.setAttribute("aria-label", "Apagar música de fondo");
+        if (!silencioso) toast("♪ Música activada");
+        return true;
+      } catch (e) {
+        // Bloqueado o sin archivo: Cancion volvió a 'sonando = true'; lo dejamos en falso
+        if (Cancion.sonando) Cancion.reset();
+        return false;
+      }
+    }
+    async function alInteractuar(e) {
+      if (e.target.closest && e.target.closest("#btnMusica")) { quitar(); return; }
+      if (await intentar(false)) return;
+      if (!usarCancion || !hecho) {
+        // Sin MP3: usa el sintetizador, que sí puede arrancar tras un gesto
+        quitar(); hecho = true;
+        usarCancion = false;
+        await alternarMusica();
+      }
+    }
+    eventos.forEach((ev) => addEventListener(ev, alInteractuar, true));
+    intentar(true);
+  })();
 
   /* ---------- Terminal ---------- */
   const salida = $("#termSalida");
