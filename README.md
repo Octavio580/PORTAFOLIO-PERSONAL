@@ -4,6 +4,8 @@ Página personal con mis proyectos. Es un sitio estático (HTML, CSS y JavaScrip
 
 ## Lo que trae
 
+- Estilo HUD futurista: interfaz holográfica con anillos animados, brillo neón, líneas de escaneo y pantalla de arranque
+- Música de fondo ambiental sintetizada en el navegador (sin archivos ni derechos de autor), con botón para encender/apagar
 - Tema claro / oscuro que se recuerda entre visitas
 - Fondo de partículas que reacciona al mouse y luz que sigue el cursor
 - Texto que se escribe solo en la portada

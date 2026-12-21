@@ -284,6 +284,153 @@
     }
   }
 
+
+  /* ---------- Pantalla de arranque ---------- */
+  (function () {
+    const capa = $("#arranque");
+    const log = $("#arranqueLog");
+    let visto = false;
+    try { visto = sessionStorage.getItem("arranque") === "1"; } catch (e) {}
+    if (visto || sinMovimiento) { capa.remove(); return; }
+    const lineas = [
+      "> Iniciando RussexTech OS v3.0…",
+      "> Cargando módulos: java · sql · web ……… OK",
+      "> Calibrando interfaz holográfica ……… OK",
+      "> Ubicación: Santa Rosa, El Oro, EC ……… OK",
+      "> Escaneando proyectos: " + PROYECTOS.length + " encontrados",
+      "> Bienvenido. Sistema en línea.",
+    ];
+    let i = 0, terminado = false;
+    function cerrar() {
+      if (terminado) return;
+      terminado = true;
+      try { sessionStorage.setItem("arranque", "1"); } catch (e) {}
+      capa.classList.add("fuera");
+      setTimeout(() => capa.remove(), 700);
+    }
+    (function siguiente() {
+      if (terminado) return;
+      if (i < lineas.length) { log.textContent += lineas[i++] + "\n"; setTimeout(siguiente, 380); }
+      else setTimeout(cerrar, 600);
+    })();
+    capa.addEventListener("click", cerrar);
+    addEventListener("keydown", cerrar, { once: true });
+  })();
+
+  /* ---------- Datos del HUD ---------- */
+  (function () {
+    const hora = $("#hudHora"), cpu = $("#hudCpu");
+    if (!hora) return;
+    function tic() {
+      hora.textContent = new Date().toLocaleTimeString("es-EC", { timeZone: "America/Guayaquil", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      cpu.textContent = 90 + Math.floor(Math.random() * 10) + "%";
+    }
+    tic(); setInterval(tic, 1000);
+  })();
+
+  /* ---------- Música de fondo (sintetizada en el navegador, sin archivos) ---------- */
+  const Musica = (function () {
+    let ctx, maestro, filtro, timer, paso = 0, proximo = 0, sonando = false;
+    const BPM = 84, CORCHEA = 60 / BPM / 2;
+    // Progresión: Dm9 – Bbmaj7 – Fmaj7 – C6 (dos compases cada una)
+    const acordes = [
+      [50, 57, 60, 64, 65], [46, 53, 57, 62, 65], [41, 53, 57, 60, 64], [48, 55, 60, 64, 69],
+    ];
+    const arpegio = [0, 2, 3, 4, 3, 2, 1, 2];
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+    function reverb() {
+      const len = ctx.sampleRate * 3.5, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+      }
+      const r = ctx.createConvolver(); r.buffer = buf; return r;
+    }
+    function iniciarGrafo() {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      maestro = ctx.createGain(); maestro.gain.value = 0;
+      const comp = ctx.createDynamicsCompressor();
+      const rev = reverb(), mojado = ctx.createGain(); mojado.gain.value = 0.45;
+      filtro = ctx.createBiquadFilter(); filtro.type = "lowpass"; filtro.frequency.value = 900; filtro.Q.value = 4;
+      const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+      lfo.frequency.value = 0.07; lfoG.gain.value = 500; lfo.connect(lfoG).connect(filtro.frequency); lfo.start();
+      filtro.connect(maestro); filtro.connect(rev); rev.connect(mojado).connect(maestro);
+      maestro.connect(comp).connect(ctx.destination);
+      // Eco para el arpegio
+      Musica.eco = ctx.createDelay(1); Musica.eco.delayTime.value = CORCHEA * 3;
+      const fb = ctx.createGain(); fb.gain.value = 0.35;
+      Musica.eco.connect(fb).connect(Musica.eco); Musica.eco.connect(filtro);
+    }
+    function pad(notas, t, dur) {
+      notas.forEach((n) => {
+        [-6, 6].forEach((det) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sawtooth"; o.frequency.value = hz(n); o.detune.value = det;
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.022, t + 1.2);
+          g.gain.setValueAtTime(0.022, t + dur - 1);
+          g.gain.linearRampToValueAtTime(0, t + dur + 0.6);
+          o.connect(g).connect(filtro); o.start(t); o.stop(t + dur + 0.7);
+        });
+      });
+      // Bajo sub
+      const b = ctx.createOscillator(), bg = ctx.createGain();
+      b.type = "sine"; b.frequency.value = hz(notas[0] - 12);
+      bg.gain.setValueAtTime(0, t); bg.gain.linearRampToValueAtTime(0.12, t + 0.4);
+      bg.gain.linearRampToValueAtTime(0, t + dur);
+      b.connect(bg).connect(maestro); b.start(t); b.stop(t + dur + 0.1);
+    }
+    function pluck(n, t) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = hz(n + 12);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.06, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g); g.connect(filtro); g.connect(Musica.eco);
+      o.start(t); o.stop(t + 0.55);
+    }
+    function programar() {
+      while (proximo < ctx.currentTime + 0.25) {
+        const compas = Math.floor(paso / 16) % acordes.length, ac = acordes[compas];
+        if (paso % 16 === 0) pad(ac, proximo, CORCHEA * 16);
+        if (paso >= 32) pluck(ac[arpegio[paso % 8]], proximo);
+        proximo += CORCHEA; paso++;
+      }
+    }
+    return {
+      get sonando() { return sonando; },
+      async alternar() {
+        if (!ctx) iniciarGrafo();
+        sonando = !sonando;
+        const t = ctx.currentTime;
+        maestro.gain.cancelScheduledValues(t);
+        maestro.gain.setValueAtTime(maestro.gain.value, t);
+        if (sonando) {
+          await ctx.resume();
+          proximo = ctx.currentTime + 0.1;
+          maestro.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 2.5);
+          clearInterval(timer); timer = setInterval(programar, 100); programar();
+        } else {
+          maestro.gain.linearRampToValueAtTime(0, t + 0.8);
+          setTimeout(() => { if (!sonando) { clearInterval(timer); ctx.suspend(); } }, 900);
+        }
+        return sonando;
+      },
+    };
+  })();
+  const btnMusica = $("#btnMusica");
+  async function alternarMusica() {
+    try {
+      const on = await Musica.alternar();
+      btnMusica.setAttribute("aria-pressed", String(on));
+      btnMusica.setAttribute("aria-label", on ? "Apagar música de fondo" : "Encender música de fondo");
+      toast(on ? "♪ Música activada" : "♪ Música en pausa");
+      return on;
+    } catch (e) { toast("Tu navegador no permitió el audio"); return false; }
+  }
+  btnMusica.addEventListener("click", alternarMusica);
+
   /* ---------- Terminal ---------- */
   const salida = $("#termSalida");
   const entrada = $("#termEntrada");
@@ -313,6 +460,7 @@
       "  tema          cambia claro/oscuro\n" +
       "  chiste        un chiste de programadores\n" +
       "  cafe          ☕\n" +
+      "  musica        enciende o apaga la música\n" +
       "  fiesta        🎉\n" +
       "  fecha         fecha y hora\n" +
       "  limpiar       limpia la pantalla",
@@ -332,12 +480,14 @@
     cafe: () => "    ( (\n     ) )\n  ........\n  |      |]\n  \\      /\n   `----'\nCafé servido. Ahora sí, a programar. ☕",
     fiesta: () => { confeti(); return ["🎉 ¡Que empiece la fiesta!", "ok"]; },
     fecha: () => new Date().toLocaleString("es-EC", { dateStyle: "full", timeStyle: "short" }),
+    musica: () => { const antes = Musica.sonando; alternarMusica(); return [antes ? "♪ Apagando música…" : "♪ Encendiendo música…", "ok"]; },
     sudo: () => ["Buen intento, pana. No tienes permisos de root aquí 😏", "err"],
     hola: () => "¡Qué más, ñaño! Escribe 'ayuda' para ver qué puedo hacer.",
   };
   comandos.help = comandos.ayuda;
   comandos.clear = comandos.limpiar = () => { salida.replaceChildren(); return null; };
   comandos.ls = comandos.proyectos;
+  comandos["música"] = comandos.musica;
   comandos.whoami = comandos.sobremi;
 
   function ejecutar(txt) {
@@ -352,7 +502,7 @@
     if (r == null) return;
     Array.isArray(r) ? linea(r[0], r[1]) : linea(r);
   }
-  linea("Bienvenido a RussexTech OS v2.0 🌴", "ok");
+  linea("Bienvenido a RussexTech OS v3.0 · interfaz holográfica en línea", "ok");
   linea("Escribe 'ayuda' para ver los comandos.");
   entrada.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { ejecutar(entrada.value); entrada.value = ""; }
