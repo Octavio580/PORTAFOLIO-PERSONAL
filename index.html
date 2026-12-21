@@ -7,17 +7,17 @@
   <meta name="description" content="Portafolio de Alexander Octavio Molina Gonzalez, desarrollador de software y estudiante de TI de Santa Rosa, El Oro, Ecuador.">
   <meta property="og:title" content="Alexander Molina | Desarrollador de Software">
   <meta property="og:description" content="Proyectos en Java, web y diseño. Santa Rosa, El Oro, Ecuador.">
-  <meta name="theme-color" content="#02060d">
+  <meta name="theme-color" content="#f7f3ea">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b1020'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%2338bdf8' font-family='monospace' font-weight='700'>AM</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Runic&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilo.css">
   <script>
     // Aplica el tema guardado antes de pintar, para que no parpadee
     (function () {
       var t = localStorage.getItem("tema");
-      if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro";
+      if (!t) t = "claro"; // el tema imperial blanco y dorado es el principal
       document.documentElement.dataset.tema = t;
     })();
   </script>
@@ -25,7 +25,7 @@
 
 <body>
   <div class="arranque" id="arranque" aria-hidden="true">
-    <div class="arranque-anillo"><span></span><span></span><span></span></div>
+    <div class="arranque-anillo"><span></span><span></span><span></span><svg class="arranque-runas" viewBox="0 0 220 220"><defs><path id="ra" d="M110,110 m-96,0 a96,96 0 1,1 192,0 a96,96 0 1,1 -192,0"/></defs><text font-size="13" letter-spacing="6"><textPath href="#ra">ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ</textPath></text></svg></div>
     <pre class="arranque-log" id="arranqueLog"></pre>
     <p class="arranque-saltar">Toca o pulsa una tecla para saltar</p>
   </div>
@@ -62,7 +62,7 @@
     <section id="inicio" class="hero">
       <div class="container hero-grid">
         <div class="hero-texto">
-          <p class="saludo"><span class="punto-vivo"></span> SISTEMA EN LÍNEA · ¡Qué más, bienvenido!</p>
+          <p class="saludo"><span class="punto-vivo"></span> ¡Qué más, bienvenido! · El trono del código</p>
           <h1 class="glitch" data-texto="Alexander Octavio">Alexander Octavio<br><span class="degradado">Molina Gonzalez</span></h1>
           <p class="rol">
             <span class="prompt">&gt;</span> <span id="escritura"></span><span class="cursor-texto">|</span>
@@ -88,19 +88,31 @@
         <div class="hud-hero revelar">
           <svg class="hud-anillos" viewBox="0 0 400 400" aria-hidden="true">
             <defs>
+              <path id="r1" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0"/>
+              <path id="r2" d="M200,200 m-132,0 a132,132 0 1,1 264,0 a132,132 0 1,1 -264,0"/>
               <radialGradient id="nucleo" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="35%" stop-color="var(--primario)"/>
+                <stop offset="0%" stop-color="#fffdf5"/>
+                <stop offset="40%" stop-color="var(--primario)"/>
                 <stop offset="100%" stop-color="transparent"/>
               </radialGradient>
             </defs>
-            <g class="giro g1"><circle cx="200" cy="200" r="190" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 10"/></g>
-            <g class="giro g2"><circle cx="200" cy="200" r="168" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="60 30 10 30" opacity=".55"/></g>
-            <g class="giro g3"><circle cx="200" cy="200" r="140" fill="none" stroke="var(--acento)" stroke-width="2" stroke-dasharray="120 300" /></g>
-            <g class="giro g4"><circle cx="200" cy="200" r="118" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 6" opacity=".7"/></g>
-            <circle class="pulso" cx="200" cy="200" r="70" fill="url(#nucleo)" opacity=".35"/>
+            <g class="giro g1">
+              <circle cx="200" cy="200" r="194" fill="none" stroke="currentColor" stroke-width="1"/>
+              <circle cx="200" cy="200" r="160" fill="none" stroke="currentColor" stroke-width="1"/>
+              <text class="runa-texto" font-size="19" letter-spacing="9"><textPath href="#r1">ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ</textPath></text>
+            </g>
+            <g class="giro g2">
+              <circle cx="200" cy="200" r="146" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="2 6"/>
+              <text class="runa-texto" font-size="14" letter-spacing="7" opacity=".85"><textPath href="#r2">ᛟᛞᛜᛚᛗᛖᛒᛏᛊᛉᛈᛇᛃᛁᚾᚺᚹᚷᚲᚱᚨᚦᚢᚠᛟᛞᛜᛚᛗᛖᛒᛏᛊᛉᛈᛇᛃᛁᚾᚺᚹᚷᚲᚱᚨᚦᚢᚠ</textPath></text>
+              <circle cx="200" cy="200" r="118" fill="none" stroke="currentColor" stroke-width="1"/>
+            </g>
+            <g class="giro g3">
+              <polygon points="200,90 295,255 105,255" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+              <polygon points="200,310 105,145 295,145" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+            </g>
+            <circle class="pulso" cx="200" cy="200" r="70" fill="url(#nucleo)" opacity=".3"/>
           </svg>
-          <div class="hud-dato d1"><b>CPU</b><span id="hudCpu">98%</span></div>
+          <div class="hud-dato d1"><b>PODER</b><span id="hudCpu">98%</span></div>
           <div class="hud-dato d2"><b>CAFÉ</b><span>∞</span></div>
           <div class="hud-dato d3"><b>LAT</b><span>-3.45° S</span></div>
           <div class="hud-dato d4"><b>HORA EC</b><span id="hudHora">--:--</span></div>

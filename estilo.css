@@ -1,39 +1,42 @@
 /* ========== Tema ========== */
 :root {
-  --fondo: #02060d;
-  --fondo-2: #061220;
-  --superficie: rgba(0, 229, 255, 0.035);
-  --borde: rgba(0, 229, 255, 0.22);
-  --texto: #e6fbff;
-  --texto-2: #9fc4d2;
-  --texto-3: #5f8797;
-  --primario: #00e5ff;
-  --acento: #ffb020;
-  --acento-2: #3dffb5;
-  --peligro: #ff3b4e;
-  --brillo: 0 0 18px rgba(0, 229, 255, 0.45);
-  --sombra: 0 0 0 1px rgba(0, 229, 255, 0.08), 0 25px 60px -25px rgba(0, 229, 255, 0.35);
-  --radio: 4px;
-  --corte: 14px;
-  --fuente: "Rajdhani", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --titulo: "Orbitron", "Rajdhani", system-ui, sans-serif;
+  /* Noche imperial: negro profundo, oro y marfil */
+  --fondo: #0b0906;
+  --fondo-2: #15110b;
+  --superficie: rgba(212, 175, 55, 0.05);
+  --borde: rgba(212, 175, 55, 0.32);
+  --texto: #f6f0e1;
+  --texto-2: #cfc3a6;
+  --texto-3: #8f8364;
+  --primario: #d4af37;
+  --acento: #f3d27a;
+  --acento-2: #e8dcc0;
+  --peligro: #9b1c1c;
+  --brillo: 0 0 18px rgba(212, 175, 55, 0.35);
+  --sombra: 0 0 0 1px rgba(212, 175, 55, 0.1), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  --radio: 2px;
+  --corte: 12px;
+  --fuente: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --titulo: "Cinzel", "Cormorant Garamond", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --runas: "Noto Sans Runic", "Segoe UI Historic", serif;
 }
 
 [data-tema="claro"] {
-  --fondo: #e9f3f8;
-  --fondo-2: #f7fbfd;
-  --superficie: rgba(0, 110, 150, 0.05);
-  --borde: rgba(0, 110, 150, 0.28);
-  --texto: #04212e;
-  --texto-2: #2c5566;
-  --texto-3: #5b7f8e;
-  --primario: #0083a8;
-  --acento: #c26a00;
-  --acento-2: #00875a;
-  --peligro: #c81e33;
-  --brillo: 0 0 14px rgba(0, 131, 168, 0.25);
-  --sombra: 0 0 0 1px rgba(0, 110, 150, 0.08), 0 25px 50px -28px rgba(0, 90, 130, 0.45);
+  /* Día imperial: marfil, blanco mármol y oro */
+  --fondo: #f7f3ea;
+  --fondo-2: #fffdf8;
+  --superficie: rgba(160, 120, 30, 0.05);
+  --borde: rgba(166, 124, 30, 0.38);
+  --texto: #1d1709;
+  --texto-2: #4d432c;
+  --texto-3: #85774f;
+  --primario: #a67c1e;
+  --acento: #c9a227;
+  --acento-2: #6b5a2e;
+  --peligro: #8b1a1a;
+  --brillo: 0 0 16px rgba(201, 162, 39, 0.28);
+  --sombra: 0 0 0 1px rgba(166, 124, 30, 0.12), 0 30px 60px -32px rgba(120, 90, 20, 0.45);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -509,3 +512,137 @@ footer { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.05em; }
 .btn-musica[aria-pressed="true"] { box-shadow: var(--brillo); border-color: var(--primario); }
 @keyframes eq { 0%, 100% { height: 4px; } 50% { height: 16px; } }
 .mano { display: none; }
+
+
+/* =====================================================
+   TEMA IMPERIAL · blanco, oro y runas
+   ===================================================== */
+body { font-size: 1.18rem; }
+.scan { display: none; }
+body::before {
+  background-image:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--acento) 14%, transparent), transparent 55%),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--primario) 4%, transparent) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--primario) 4%, transparent) 0 1px, transparent 1px 22px);
+  background-size: auto;
+  mask-image: none;
+}
+/* Runas flotando a los costados */
+body::after {
+  content: "ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ";
+  position: fixed; top: 0; bottom: 0; left: 14px; width: 1em; z-index: -1; pointer-events: none;
+  font-family: var(--runas); font-size: 1.1rem; line-height: 2.2; word-break: break-all; white-space: normal;
+  color: var(--primario); opacity: 0.22; text-align: center;
+  animation: runas-suben 60s linear infinite;
+}
+@keyframes runas-suben { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+
+h1, h2, h3, .logo, .btn, .filtro, .stat-num, .titulo-seccion, .nav-links a { font-family: var(--titulo); }
+.logo { letter-spacing: 0.08em; text-shadow: none; color: var(--primario); }
+.nav-links a { font-size: 0.74rem; letter-spacing: 0.2em; }
+nav.con-fondo { box-shadow: 0 1px 0 var(--borde), 0 10px 30px -24px var(--primario); }
+
+/* Oro metálico */
+.btn-primario {
+  background: linear-gradient(135deg, #8a6514, #d4af37 30%, #f6e39a 50%, #c9a227 70%, #8a6514);
+  color: #1d1709; box-shadow: 0 6px 22px -8px rgba(166, 124, 30, 0.7);
+}
+.btn-primario:hover { filter: brightness(1.08); box-shadow: 0 10px 30px -8px rgba(212, 175, 55, 0.9); }
+.btn-secundario { background: transparent; border: 1px solid var(--primario); color: var(--primario); }
+.btn { letter-spacing: 0.2em; font-size: 0.78rem; font-weight: 700; }
+
+/* Paneles con marco dorado y doble filo */
+.hab-card, .proyecto, .stat, .term, .formulario, .contacto-item, .hero-tarjeta, .modal {
+  --c: var(--primario);
+  background-color: color-mix(in srgb, var(--fondo-2) 92%, transparent);
+  border: 1px solid var(--borde);
+  outline: 1px solid color-mix(in srgb, var(--primario) 18%, transparent);
+  outline-offset: 4px;
+}
+.proyecto:hover, .hab-card:hover, .stat:hover { box-shadow: var(--sombra), 0 0 0 1px var(--primario); outline-color: var(--primario); }
+.proyecto-portada {
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--acento) 30%, transparent), transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, var(--fondo) 80%, #fff), var(--fondo-2));
+}
+.proyecto-portada::after {
+  content: "ᚠ ᚱ ᛟ ᛉ ᛞ ᚨ"; display: grid; place-items: end start; padding: 10px 14px;
+  font-family: var(--runas); letter-spacing: 0.4em; color: var(--primario); opacity: 0.55; font-size: 0.9rem;
+  background: none;
+}
+.proyecto-anio { background: var(--fondo-2); color: var(--primario); font-family: var(--titulo); font-size: 0.72rem; }
+.stat-num { color: var(--primario); text-shadow: none; font-family: var(--titulo); }
+.stat-txt { font-family: var(--titulo); font-size: 0.68rem; letter-spacing: 0.18em; }
+.chips li, .tag {
+  background: color-mix(in srgb, var(--primario) 10%, transparent); color: var(--acento-2);
+  border-color: color-mix(in srgb, var(--primario) 35%, transparent); font-family: var(--titulo); font-size: 0.68rem; letter-spacing: 0.08em;
+}
+[data-tema="oscuro"] .chips li, [data-tema="oscuro"] .tag { color: var(--acento); }
+.filtro { font-family: var(--titulo); border-color: var(--borde); }
+.filtro.activo { background: var(--primario); color: var(--fondo-2); box-shadow: none; }
+
+/* Títulos con ornamento */
+.titulo-seccion { letter-spacing: 0.14em; font-weight: 700; }
+.titulo-seccion .num { font-family: var(--runas); color: var(--primario); text-shadow: none; font-size: 0.9em; }
+.titulo-seccion::after {
+  height: 1px; box-shadow: none;
+  background: linear-gradient(90deg, var(--primario), color-mix(in srgb, var(--primario) 30%, transparent) 70%, transparent);
+}
+
+/* Portada */
+.saludo { color: var(--primario); font-family: var(--titulo); letter-spacing: 0.22em; font-size: 0.74rem; }
+.punto-vivo { background: var(--primario); box-shadow: 0 0 10px var(--acento); transform: rotate(45deg); border-radius: 0; }
+.hero h1 { font-weight: 900; letter-spacing: 0.06em; font-size: clamp(1.9rem, 5vw, 3.5rem); }
+.degradado, [data-tema="claro"] .degradado {
+  background-image: linear-gradient(100deg, #8a6514, #d4af37 25%, #fff3c4 45%, #d4af37 60%, #8a6514 85%);
+  background-size: 250% auto; filter: none;
+}
+[data-tema="claro"] .degradado { filter: drop-shadow(0 1px 0 rgba(120, 90, 20, 0.25)); }
+.glitch:hover { animation: none; text-shadow: 0 0 24px color-mix(in srgb, var(--acento) 60%, transparent); }
+.rol { color: var(--texto-2); text-shadow: none; font-family: var(--mono); }
+.prompt { color: var(--primario); }
+.descripcion { font-size: 1.2rem; }
+
+.hud-anillos { color: var(--primario); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--acento) 45%, transparent)); }
+.runa-texto { font-family: var(--runas); fill: var(--primario); }
+.g1 { animation-duration: 80s; } .g2 { animation-duration: 55s; } .g3 { animation-duration: 120s; }
+.hud-hero .hero-tarjeta { box-shadow: var(--sombra); }
+.hud-dato { color: var(--primario); border-color: var(--primario); background: color-mix(in srgb, var(--fondo-2) 85%, transparent); font-family: var(--titulo); }
+.hud-dato span { text-shadow: none; font-family: var(--mono); }
+.ventana-barra span { background: var(--primario) !important; opacity: 0.8; }
+.ventana-barra span:nth-child(2) { opacity: 0.55; } .ventana-barra span:nth-child(3) { opacity: 0.3; }
+.codigo .k { color: #b08a2e; } .codigo .t { color: var(--primario); } .codigo .s { color: #7a8b5a; }
+.codigo .f { color: #a0522d; } .codigo .n { color: #8b1a1a; }
+[data-tema="oscuro"] .codigo .k { color: #e3c16f; } [data-tema="oscuro"] .codigo .s { color: #c8d3a0; } [data-tema="oscuro"] .codigo .f { color: #e8a86b; }
+
+.term-cuerpo { background: none; }
+#termSalida div, #termEntrada { text-shadow: none; }
+.term-prompt, #termSalida .ok { color: var(--primario); }
+.formulario label { font-family: var(--titulo); }
+.formulario input:focus, .formulario textarea:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primario) 20%, transparent); }
+.toast { background: linear-gradient(135deg, #8a6514, #d4af37 40%, #f6e39a 55%, #c9a227); color: #1d1709; font-family: var(--titulo); }
+.barra-progreso { background: linear-gradient(90deg, #8a6514, #f6e39a, #8a6514); box-shadow: none; }
+.ecualizador i { background: var(--primario); box-shadow: none; }
+.cursor-luz { background: radial-gradient(circle, color-mix(in srgb, var(--acento) 16%, transparent), transparent 65%); }
+footer { font-family: var(--titulo); letter-spacing: 0.08em; }
+footer .pista { font-family: var(--mono); }
+.modal::backdrop { background: rgba(20, 15, 5, 0.55); }
+
+/* Arranque imperial */
+.arranque { background: radial-gradient(circle at 50% 40%, #1d170c, #070503); color: #d4af37; }
+.arranque-anillo { width: 150px; height: 150px; }
+.arranque-anillo span { border-top-color: #d4af37; box-shadow: 0 0 14px rgba(212, 175, 55, 0.3); }
+.arranque-anillo span:nth-child(2) { border-top-color: #f6e39a; }
+.arranque-anillo span:nth-child(3) { background: radial-gradient(circle, #fff8dc, #d4af37 40%, transparent 70%); }
+.arranque-runas {
+  position: absolute; inset: -35px; width: calc(100% + 70px); height: calc(100% + 70px);
+  font-family: var(--runas); fill: #d4af37; opacity: 0.75; animation: girar 20s linear infinite reverse;
+}
+.arranque-log { font-family: var(--mono); text-shadow: 0 0 8px rgba(212, 175, 55, 0.4); }
+
+@media (max-width: 760px) {
+  body::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }
+}

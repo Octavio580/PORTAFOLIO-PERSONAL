@@ -4,7 +4,7 @@ Página personal con mis proyectos. Es un sitio estático (HTML, CSS y JavaScrip
 
 ## Lo que trae
 
-- Estilo HUD futurista: interfaz holográfica con anillos animados, brillo neón, líneas de escaneo y pantalla de arranque
+- Estilo imperial en blanco y dorado: tipografía Cinzel, oro metálico, anillos de runas que giran y pantalla de arranque
 - Música de fondo con botón para encender/apagar: si existe `musica/fondo.mp3` suena esa canción; si no, un ambiente sci-fi sintetizado en el navegador
 - Tema claro / oscuro que se recuerda entre visitas
 - Fondo de partículas que reacciona al mouse y luz que sigue el cursor

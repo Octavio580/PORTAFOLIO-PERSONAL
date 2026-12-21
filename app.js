@@ -293,12 +293,12 @@
     try { visto = sessionStorage.getItem("arranque") === "1"; } catch (e) {}
     if (visto || sinMovimiento) { capa.remove(); return; }
     const lineas = [
-      "> Iniciando RussexTech OS v3.0…",
+      "> Despertando el trono de RussexTech…",
       "> Cargando módulos: java · sql · web ……… OK",
-      "> Calibrando interfaz holográfica ……… OK",
+      "> Grabando runas en el código ……… OK",
       "> Ubicación: Santa Rosa, El Oro, EC ……… OK",
       "> Escaneando proyectos: " + PROYECTOS.length + " encontrados",
-      "> Bienvenido. Sistema en línea.",
+      "> Bienvenido. El imperio está en línea.",
     ];
     let i = 0, terminado = false;
     function cerrar() {
@@ -588,7 +588,7 @@
     if (r == null) return;
     Array.isArray(r) ? linea(r[0], r[1]) : linea(r);
   }
-  linea("Bienvenido a RussexTech OS v3.0 · interfaz holográfica en línea", "ok");
+  linea("Bienvenido a RussexTech OS · edición imperial ᛟ", "ok");
   linea("Escribe 'ayuda' para ver los comandos.");
   entrada.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { ejecutar(entrada.value); entrada.value = ""; }
