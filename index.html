@@ -1,269 +1,228 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alexander Molina | Desarrollador de Software</title>
-    <link rel="stylesheet" type="text/css" href="estilo.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alexander Molina | Desarrollador de Software</title>
+  <meta name="description" content="Portafolio de Alexander Octavio Molina Gonzalez, desarrollador de software y estudiante de TI de Santa Rosa, El Oro, Ecuador.">
+  <meta property="og:title" content="Alexander Molina | Desarrollador de Software">
+  <meta property="og:description" content="Proyectos en Java, web y diseño. Santa Rosa, El Oro, Ecuador.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b1020'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%2338bdf8' font-family='monospace' font-weight='700'>AM</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script>
+    // Aplica el tema guardado antes de pintar, para que no parpadee
+    (function () {
+      var t = localStorage.getItem("tema");
+      if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro";
+      document.documentElement.dataset.tema = t;
+    })();
+  </script>
 </head>
 
 <body>
-    <!-- Navigation -->
-    <nav>
-        <div class="container">
-            <a href="#home" class="logo">RussexTech</a>
-            <button class="mobile-menu-btn" onclick="toggleMenu()">☰</button>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="#home" onclick="closeMenu()">Inicio</a></li>
-                <li><a href="#about" onclick="closeMenu()">Sobre Mí</a></li>
-                <li><a href="#skills" onclick="closeMenu()">Habilidades</a></li>
-                <li><a href="#projects" onclick="closeMenu()">Proyectos</a></li>
-                <li><a href="#contact" onclick="closeMenu()">Contacto</a></li>
-            </ul>
-        </div>
-    </nav>
+  <div class="barra-progreso" id="barraProgreso"></div>
+  <canvas id="fondo" aria-hidden="true"></canvas>
+  <div class="cursor-luz" id="cursorLuz" aria-hidden="true"></div>
 
-    <!-- Hero Section -->
-    <section id="home" class="hero">
-        <div class="hero-content">
-            <h1>Alexander Octavio Molina Gonzalez</h1>
-            <p class="subtitle">Desarrollador de Software | Estudiante de TI</p>
-            <p class="description">
-                De Santa Rosa, El Oro, Ecuador. Apasionado por la tecnología, desarrollo de software y creación de
-                soluciones innovadoras.
-                Construyendo el futuro una línea de código a la vez.
-            </p>
-            <div class="cta-buttons">
-                <a href="#projects" class="btn btn-primary">Ver Proyectos</a>
-                <a href="#contact" class="btn btn-secondary">Contactar</a>
-            </div>
+  <!-- Navegación -->
+  <nav id="nav">
+    <div class="container nav-inner">
+      <a href="#inicio" class="logo">&lt;RussexTech /&gt;</a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#sobre-mi">Sobre mí</a></li>
+        <li><a href="#habilidades">Habilidades</a></li>
+        <li><a href="#proyectos">Proyectos</a></li>
+        <li><a href="#terminal">Terminal</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+      <div class="nav-acciones">
+        <button class="btn-icono" id="btnTema" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+          <span class="icono-sol">☀️</span><span class="icono-luna">🌙</span>
+        </button>
+        <button class="btn-icono menu-movil" id="btnMenu" aria-label="Abrir menú" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Portada -->
+    <section id="inicio" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-texto">
+          <p class="saludo"><span class="mano">👋</span> ¡Qué más, bienvenido!</p>
+          <h1>Alexander Octavio<br><span class="degradado">Molina Gonzalez</span></h1>
+          <p class="rol">
+            <span class="prompt">&gt;</span> <span id="escritura"></span><span class="cursor-texto">|</span>
+          </p>
+          <p class="descripcion">
+            Estudiante de Tecnologías de la Información desde Santa Rosa, El Oro, Ecuador 🇪🇨.
+            Construyo software que resuelve problemas reales, una línea de código a la vez.
+          </p>
+          <div class="cta">
+            <a href="#proyectos" class="btn btn-primario">Ver proyectos</a>
+            <a href="#contacto" class="btn btn-secundario">Hablemos</a>
+          </div>
+          <div class="redes">
+            <a href="https://github.com/Octavio580" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            </a>
+            <a href="mailto:octaviomolina580@gmail.com" aria-label="Correo">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
+            </a>
+          </div>
         </div>
+
+        <div class="hero-tarjeta revelar" id="tarjetaCodigo">
+          <div class="ventana-barra"><span></span><span></span><span></span><em>Alexander.java</em></div>
+<pre class="codigo"><code><span class="k">public class</span> <span class="t">Alexander</span> {
+  <span class="k">String</span> ciudad = <span class="s">"Santa Rosa, El Oro"</span>;
+  <span class="k">String</span>[] stack = {
+    <span class="s">"Java"</span>, <span class="s">"SQL"</span>, <span class="s">"HTML"</span>,
+    <span class="s">"CSS"</span>, <span class="s">"JavaScript"</span>
+  };
+  <span class="k">String</span> meta = <span class="s">"Mi propia empresa tech"</span>;
+
+  <span class="k">void</span> <span class="f">programar</span>() {
+    <span class="k">while</span> (cafe &gt; <span class="n">0</span>) aprender();
+  }
+}</code></pre>
+        </div>
+      </div>
+      <a href="#sobre-mi" class="scroll-abajo" aria-label="Bajar"><span></span></a>
     </section>
 
-    <!-- About Section -->
-    <section id="about">
-        <div class="container">
-            <h2 class="section-title">Sobre Mí</h2>
-            <div class="about-content">
-                <div class="about-text">
-                    <p>
-                        ¡Qué tal! Soy Alexander, estudiante de <strong>Tecnologías de la Información</strong> desde
-                        Santa Rosa, El Oro.
-                        Me dedico full a estudiar y crear soluciones tecnológicas que resuelvan problemas reales.
-                    </p>
-                    <p>
-                        Mi pasión es el desarrollo de software, especialmente en <strong>Java</strong> y sistemas
-                        empresariales.
-                        Actualmente trabajo en proyectos como sistemas de votación electrónica y gestión de datos.
-                    </p>
-                    <p>
-                        Mi objetivo es claro: convertirme en un <strong>programador de primera</strong> y algún día
-                        tener mi propia
-                        empresa de tecnología. Me encanta aprender constantemente viendo tutoriales y documentándome
-                        sobre las
-                        últimas tendencias en informática.
-                    </p>
-                </div>
-                <div class="stats">
-                    <div class="stat-card">
-                        <div class="stat-number">1</div>
-                        <div class="stat-label">Año Estudiando</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number">4</div>
-                        <div class="stat-label">Proyectos</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number">100%</div>
-                        <div class="stat-label">Dedicación</div>
-                    </div>
-                </div>
-            </div>
+    <!-- Sobre mí -->
+    <section id="sobre-mi">
+      <div class="container">
+        <h2 class="titulo-seccion revelar"><span class="num">01.</span> Sobre mí</h2>
+        <div class="sobre-grid">
+          <div class="sobre-texto revelar">
+            <p>¡Qué tal! Soy Alexander, estudiante de <strong>Tecnologías de la Información</strong> en Santa Rosa, El Oro. Me dedico full a estudiar y crear soluciones tecnológicas que resuelvan problemas reales.</p>
+            <p>Mi pasión es el desarrollo de software, sobre todo en <strong>Java</strong> y sistemas empresariales, aunque también me gusta el lado web y el diseño de interfaces accesibles.</p>
+            <p>Mi objetivo es claro: convertirme en un <strong>programador de primera</strong> y algún día tener mi propia empresa de tecnología. Aprendo todos los días con tutoriales, documentación y, sobre todo, construyendo cosas.</p>
+          </div>
+          <div class="stats">
+            <div class="stat revelar"><span class="stat-num" data-contar="4">0</span><span class="stat-txt">Proyectos publicados</span></div>
+            <div class="stat revelar"><span class="stat-num" data-contar="5">0</span><span class="stat-txt">Lenguajes y tecnologías</span></div>
+            <div class="stat revelar"><span class="stat-num" data-contar="100" data-sufijo="%">0</span><span class="stat-txt">Dedicación</span></div>
+            <div class="stat revelar"><span class="stat-num">∞</span><span class="stat-txt">Tazas de café</span></div>
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- Skills Section -->
-    <section id="skills">
-        <div class="container">
-            <h2 class="section-title">Habilidades Técnicas</h2>
-            <div class="skills-grid">
-                <div class="skill-category">
-                    <h3>💻 Lenguajes</h3>
-                    <ul class="skill-list">
-                        <li>Java</li>
-                        <li>SQL</li>
-                        <li>HTML/CSS</li>
-                    </ul>
-                </div>
-                <div class="skill-category">
-                    <h3>🛠️ Herramientas</h3>
-                    <ul class="skill-list">
-                        <li>NetBeans IDE</li>
-                        <li>GitHub</li>
-                        <li>Apache POI</li>
-                        <li>CSV/Excel</li>
-                    </ul>
-                </div>
-                <div class="skill-category">
-                    <h3>🎨 Diseño & UI/UX</h3>
-                    <ul class="skill-list">
-                        <li>JFrame Components</li>
-                        <li>UI Design</li>
-                        <li>Diseño de Interfaces</li>
-                        <li>Logos Digitales</li>
-                    </ul>
-                </div>
-                <div class="skill-category">
-                    <h3>📊 Bases de Datos</h3>
-                    <ul class="skill-list">
-                        <li>Gestión de Datos</li>
-                        <li>Conectividad BD</li>
-                        <li>Manejo CSV</li>
-                        <li>Persistencia de Datos</li>
-                    </ul>
-                </div>
-            </div>
+    <!-- Habilidades -->
+    <section id="habilidades">
+      <div class="container">
+        <h2 class="titulo-seccion revelar"><span class="num">02.</span> Habilidades</h2>
+        <div class="habilidades-grid">
+          <article class="hab-card revelar inclinar">
+            <h3>💻 Lenguajes</h3>
+            <ul class="chips"><li>Java</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>SQL</li></ul>
+          </article>
+          <article class="hab-card revelar inclinar">
+            <h3>🛠️ Herramientas</h3>
+            <ul class="chips"><li>NetBeans</li><li>VS Code</li><li>Git &amp; GitHub</li><li>GitHub Pages</li><li>Apache POI</li><li>Excel / Sheets</li></ul>
+          </article>
+          <article class="hab-card revelar inclinar">
+            <h3>🎨 Diseño & UI/UX</h3>
+            <ul class="chips"><li>Figma</li><li>Swing / JFrame</li><li>Diseño accesible</li><li>Logos digitales</li><li>Adobe CC</li></ul>
+          </article>
+          <article class="hab-card revelar inclinar">
+            <h3>📊 Datos</h3>
+            <ul class="chips"><li>Patrón DAO</li><li>Arquitectura MVC</li><li>CSV y archivos</li><li>Persistencia</li><li>Validación</li></ul>
+          </article>
         </div>
+      </div>
     </section>
 
-    <!-- Projects Section -->
-    <section id="projects">
-        <div class="container">
-            <h2 class="section-title">Proyectos Destacados</h2>
-            <div class="projects-grid">
-                <div class="project-card">
-                    <div class="project-image">🗳️</div>
-                    <div class="project-content">
-                        <h3 class="project-title">Sistema de Votación Electrónica</h3>
-                        <p class="project-description">
-                            Sistema completo de votación desarrollado en Java con interfaz gráfica JFrame.
-                            Incluye validación de usuarios, gestión de datos y exportación a CSV.
-                        </p>
-                        <div class="project-tech">
-                            <span class="tech-tag">Java</span>
-                            <span class="tech-tag">JFrame</span>
-                            <span class="tech-tag">CSV</span>
-                            <span class="tech-tag">Apache POI</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="#" class="project-link">Ver Detalles →</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-image">📊</div>
-                    <div class="project-content">
-                        <h3 class="project-title">Análisis con Hojas de Cálculo</h3>
-                        <p class="project-description">
-                            Proyectos de análisis de datos utilizando Excel y Google Sheets.
-                            Incluye tablas dinámicas, gráficos y análisis estadístico.
-                        </p>
-                        <div class="project-tech">
-                            <span class="tech-tag">Excel</span>
-                            <span class="tech-tag">Google Sheets</span>
-                            <span class="tech-tag">Análisis de Datos</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="#" class="project-link">Ver Detalles →</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-image">🎯</div>
-                    <div class="project-content">
-                        <h3 class="project-title">Gestión de Archivos y Datos</h3>
-                        <p class="project-description">
-                            Aplicación para manejo eficiente de archivos CSV, validación de formularios
-                            y autenticación de usuarios con persistencia de datos.
-                        </p>
-                        <div class="project-tech">
-                            <span class="tech-tag">Java</span>
-                            <span class="tech-tag">File I/O</span>
-                            <span class="tech-tag">Data Validation</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="#" class="project-link">Ver Detalles →</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- Proyectos -->
+    <section id="proyectos">
+      <div class="container">
+        <h2 class="titulo-seccion revelar"><span class="num">03.</span> Proyectos</h2>
+        <div class="filtros revelar" role="tablist" aria-label="Filtrar proyectos">
+          <button class="filtro activo" data-filtro="todos">Todos</button>
+          <button class="filtro" data-filtro="web">Web</button>
+          <button class="filtro" data-filtro="escritorio">Escritorio</button>
+          <button class="filtro" data-filtro="academico">Académicos</button>
         </div>
+        <div class="proyectos-grid" id="gridProyectos"></div>
+        <p class="mas-github revelar">¿Quieres ver más? Todo mi código está en <a href="https://github.com/Octavio580" target="_blank" rel="noopener">github.com/Octavio580</a></p>
+      </div>
     </section>
 
-    <!-- Contact Section -->
-    <section id="contact">
-        <div class="container">
-            <h2 class="section-title">Contacto</h2>
-            <div class="contact-content">
-                <p>
-                    ¿Tienes algún proyecto en mente o quieres colaborar?
-                    ¡Dale, hablemos! Estoy siempre abierto a nuevas oportunidades y desafíos.
-                </p>
-                <div class="contact-info">
-                    <div class="contact-item">
-                        <span>📍</span>
-                        <a href="#">Santa Rosa, El Oro. Ecuador</a>
-                    </div>
-                    <div class="contact-item">
-                        <span>📧</span>
-                        <a href="mailto:octaviomolina580@gmail.com">octaviomolina580@gmail.com</a>
-                    </div>
-                    <div class="contact-item">
-                        <span>💼</span>
-                        <a href="https://github.com" target="_blank">GitHub</a>
-                    </div>
-                </div>
-                <div style="margin-top: 2rem;">
-                    <a href="mailto:alexander.molina@example.com" class="btn btn-primary">Enviar Mensaje</a>
-                </div>
-            </div>
+    <!-- Terminal -->
+    <section id="terminal">
+      <div class="container">
+        <h2 class="titulo-seccion revelar"><span class="num">04.</span> Terminal</h2>
+        <p class="sub revelar">Juega un rato. Escribe <code>ayuda</code> y dale Enter.</p>
+        <div class="term revelar" id="term">
+          <div class="ventana-barra"><span></span><span></span><span></span><em>alexander@russextech: ~</em></div>
+          <div class="term-cuerpo" id="termCuerpo">
+            <div id="termSalida" aria-live="polite"></div>
+            <label class="term-linea">
+              <span class="term-prompt">alexander@russextech:~$</span>
+              <input id="termEntrada" type="text" autocomplete="off" spellcheck="false" aria-label="Comando de la terminal">
+            </label>
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <p>&copy; 2026 Alexander Octavio Molina Gonzalez. <br>¡La Programación del futuro, es ahora!</p>
+    <!-- Contacto -->
+    <section id="contacto">
+      <div class="container">
+        <h2 class="titulo-seccion revelar"><span class="num">05.</span> Contacto</h2>
+        <div class="contacto-grid">
+          <div class="revelar">
+            <p class="contacto-intro">¿Tienes un proyecto en mente o quieres colaborar? ¡Dale, hablemos! Siempre estoy abierto a nuevas oportunidades y desafíos.</p>
+            <div class="contacto-items">
+              <button class="contacto-item" id="copiarCorreo" data-correo="octaviomolina580@gmail.com">
+                <span>📧</span><span>octaviomolina580@gmail.com</span><small>Copiar</small>
+              </button>
+              <a class="contacto-item" href="https://github.com/Octavio580" target="_blank" rel="noopener">
+                <span>💼</span><span>github.com/Octavio580</span><small>Abrir</small>
+              </a>
+              <div class="contacto-item"><span>📍</span><span>Santa Rosa, El Oro, Ecuador</span></div>
+            </div>
+          </div>
+          <form class="formulario revelar" id="formContacto">
+            <label>Tu nombre<input name="nombre" required maxlength="80"></label>
+            <label>Asunto<input name="asunto" required maxlength="120"></label>
+            <label>Mensaje<textarea name="mensaje" rows="5" required maxlength="2000"></textarea></label>
+            <button class="btn btn-primario" type="submit">Enviar mensaje ✉️</button>
+            <small class="nota">Se abrirá tu app de correo con el mensaje listo.</small>
+          </form>
         </div>
-    </footer>
+      </div>
+    </section>
+  </main>
 
-    <script>
-        function toggleMenu() {
-            const navLinks = document.getElementById('navLinks');
-            navLinks.classList.toggle('active');
-        }
+  <footer>
+    <div class="container">
+      <p>© <span id="anio">2026</span> Alexander Octavio Molina Gonzalez · Hecho con código y café en El Oro 🌴</p>
+      <p class="pista">Psst… prueba el código Konami ↑↑↓↓←→←→BA</p>
+    </div>
+  </footer>
 
-        function closeMenu() {
-            const navLinks = document.getElementById('navLinks');
-            navLinks.classList.remove('active');
-        }
+  <!-- Detalle de proyecto -->
+  <dialog id="modal" class="modal" aria-labelledby="modalTitulo">
+    <button class="modal-cerrar" id="modalCerrar" aria-label="Cerrar">✕</button>
+    <div class="modal-icono" id="modalIcono"></div>
+    <h3 id="modalTitulo"></h3>
+    <p class="modal-anio" id="modalAnio"></p>
+    <ul id="modalDetalle"></ul>
+    <div class="tags" id="modalTags"></div>
+    <div class="modal-links" id="modalLinks"></div>
+  </dialog>
 
-        // Smooth scrolling
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-        });
+  <div class="toast" id="toast" role="status"></div>
 
-        // Change nav background on scroll
-        window.addEventListener('scroll', () => {
-            const nav = document.querySelector('nav');
-            if (window.scrollY > 100) {
-                nav.style.background = 'rgba(15, 23, 42, 0.98)';
-            } else {
-                nav.style.background = 'rgba(15, 23, 42, 0.95)';
-            }
-        });
-    </script>
+  <script src="proyectos.js"></script>
+  <script src="app.js"></script>
 </body>
-
 </html>

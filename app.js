@@ -1,0 +1,373 @@
+(function () {
+  "use strict";
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const CORREO = "octaviomolina580@gmail.com";
+
+  /* ---------- Toast ---------- */
+  let toastTimer;
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("visible"), 2200);
+  }
+
+  /* ---------- Tema ---------- */
+  function cambiarTema(forzado) {
+    const raiz = document.documentElement;
+    const nuevo = forzado || (raiz.dataset.tema === "oscuro" ? "claro" : "oscuro");
+    raiz.dataset.tema = nuevo;
+    localStorage.setItem("tema", nuevo);
+    return nuevo;
+  }
+  $("#btnTema").addEventListener("click", () => cambiarTema());
+
+  /* ---------- Menú móvil ---------- */
+  const navLinks = $("#navLinks");
+  const btnMenu = $("#btnMenu");
+  btnMenu.addEventListener("click", () => {
+    const abierto = navLinks.classList.toggle("abierto");
+    btnMenu.setAttribute("aria-expanded", String(abierto));
+    btnMenu.textContent = abierto ? "✕" : "☰";
+  });
+  $$("a", navLinks).forEach((a) =>
+    a.addEventListener("click", () => {
+      navLinks.classList.remove("abierto");
+      btnMenu.setAttribute("aria-expanded", "false");
+      btnMenu.textContent = "☰";
+    })
+  );
+
+  /* ---------- Scroll: barra, nav, sección activa ---------- */
+  const nav = $("#nav");
+  const barra = $("#barraProgreso");
+  const secciones = $$("main section[id]");
+  function alHacerScroll() {
+    const y = scrollY;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    barra.style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
+    nav.classList.toggle("con-fondo", y > 40);
+    let actual = "";
+    secciones.forEach((s) => { if (s.offsetTop - 120 <= y) actual = s.id; });
+    $$("a", navLinks).forEach((a) => a.classList.toggle("activo", a.getAttribute("href") === "#" + actual));
+  }
+  addEventListener("scroll", alHacerScroll, { passive: true });
+  alHacerScroll();
+
+  /* ---------- Texto que se escribe solo ---------- */
+  const frases = [
+    "Desarrollador de Software",
+    "Estudiante de TI",
+    "Java & sistemas empresariales",
+    "Diseño de interfaces accesibles",
+    "Futuro fundador de una empresa tech 🚀",
+  ];
+  const escritura = $("#escritura");
+  if (sinMovimiento) {
+    escritura.textContent = frases[0];
+  } else {
+    let fi = 0, ci = 0, borrando = false;
+    (function teclear() {
+      const f = frases[fi];
+      escritura.textContent = f.slice(0, ci);
+      let espera = borrando ? 35 : 70;
+      if (!borrando && ci === f.length) { borrando = true; espera = 1600; }
+      else if (borrando && ci === 0) { borrando = false; fi = (fi + 1) % frases.length; espera = 300; }
+      ci += borrando ? -1 : 1;
+      setTimeout(teclear, espera);
+    })();
+  }
+
+  /* ---------- Proyectos ---------- */
+  const grid = $("#gridProyectos");
+  function crear(tag, clase, texto) {
+    const el = document.createElement(tag);
+    if (clase) el.className = clase;
+    if (texto != null) el.textContent = texto;
+    return el;
+  }
+  function enlace(href, texto, clase) {
+    const a = crear("a", clase, texto);
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
+  }
+  function tags(lista) {
+    const c = crear("div", "tags");
+    lista.forEach((t) => c.appendChild(crear("span", "tag", t)));
+    return c;
+  }
+
+  PROYECTOS.forEach((p) => {
+    const card = crear("article", "proyecto revelar");
+    card.dataset.categoria = p.categoria;
+    card.tabIndex = 0;
+    card.setAttribute("aria-label", "Ver detalles de " + p.titulo);
+
+    const portada = crear("div", "proyecto-portada");
+    if (p.imagen) {
+      const img = crear("img");
+      img.src = p.imagen; img.alt = ""; img.loading = "lazy";
+      portada.appendChild(img);
+    } else {
+      portada.appendChild(crear("span", "emoji", p.icono));
+    }
+    portada.appendChild(crear("span", "proyecto-anio", p.anio));
+
+    const cuerpo = crear("div", "proyecto-cuerpo");
+    cuerpo.appendChild(crear("h3", "", p.titulo));
+    cuerpo.appendChild(crear("p", "", p.resumen));
+    cuerpo.appendChild(tags(p.tecnologias));
+    const links = crear("div", "proyecto-links");
+    links.appendChild(enlace(p.repo, "Código →"));
+    if (p.demo) links.appendChild(enlace(p.demo, "Demo en vivo ↗"));
+    cuerpo.appendChild(links);
+
+    card.append(portada, cuerpo);
+    card.addEventListener("click", (e) => { if (!e.target.closest("a")) abrirModal(p); });
+    card.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === card) abrirModal(p); });
+    grid.appendChild(card);
+  });
+
+  $$(".filtro").forEach((b) =>
+    b.addEventListener("click", () => {
+      $$(".filtro").forEach((x) => x.classList.toggle("activo", x === b));
+      const f = b.dataset.filtro;
+      $$(".proyecto", grid).forEach((c) => c.classList.toggle("oculto", f !== "todos" && c.dataset.categoria !== f));
+    })
+  );
+
+  const modal = $("#modal");
+  function abrirModal(p) {
+    $("#modalIcono").textContent = p.icono;
+    $("#modalTitulo").textContent = p.titulo;
+    $("#modalAnio").textContent = p.anio;
+    const ul = $("#modalDetalle");
+    ul.replaceChildren(...p.detalle.map((d) => crear("li", "", d)));
+    $("#modalTags").replaceWith(Object.assign(tags(p.tecnologias), { id: "modalTags" }));
+    const l = $("#modalLinks");
+    l.replaceChildren(enlace(p.repo, "Ver código", "btn btn-secundario"));
+    if (p.demo) l.appendChild(enlace(p.demo, "Abrir demo ↗", "btn btn-primario"));
+    modal.showModal();
+  }
+  $("#modalCerrar").addEventListener("click", () => modal.close());
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+
+  /* ---------- Aparecer al hacer scroll + contadores ---------- */
+  function contar(el) {
+    const fin = Number(el.dataset.contar);
+    const suf = el.dataset.sufijo || "";
+    if (sinMovimiento) { el.textContent = fin + suf; return; }
+    const t0 = performance.now();
+    (function paso(t) {
+      const k = Math.min((t - t0) / 1200, 1);
+      el.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))) + suf;
+      if (k < 1) requestAnimationFrame(paso);
+    })(t0);
+  }
+  const obs = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("visto");
+      $$("[data-contar]", e.target).concat(e.target.matches("[data-contar]") ? [e.target] : []).forEach(contar);
+      obs.unobserve(e.target);
+    });
+  }, { threshold: 0.12 });
+  $$(".revelar").forEach((el, i) => {
+    el.style.transitionDelay = (i % 4) * 70 + "ms";
+    obs.observe(el);
+  });
+
+  /* ---------- Tarjetas que se inclinan con el mouse ---------- */
+  if (!sinMovimiento) {
+    $$(".inclinar").forEach((c) => {
+      c.addEventListener("mousemove", (e) => {
+        const r = c.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        c.style.transform = `perspective(700px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
+      });
+      c.addEventListener("mouseleave", () => (c.style.transform = ""));
+    });
+  }
+
+  /* ---------- Fondo de partículas conectadas ---------- */
+  const canvas = $("#fondo");
+  const ctx = canvas.getContext("2d");
+  const luz = $("#cursorLuz");
+  let puntos = [], W = 0, H = 0, raton = { x: -999, y: -999 };
+  function color() { return getComputedStyle(document.documentElement).getPropertyValue("--primario").trim() || "#38bdf8"; }
+  function redimensionar() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(90, Math.floor((W * H) / 16000));
+    puntos = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+    }));
+  }
+  function dibujar() {
+    ctx.clearRect(0, 0, W, H);
+    const c = color();
+    ctx.fillStyle = c; ctx.strokeStyle = c;
+    for (const p of puntos) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      const dx = p.x - raton.x, dy = p.y - raton.y, d = Math.hypot(dx, dy);
+      if (d < 120 && d > 0) { p.x += (dx / d) * 1.2; p.y += (dy / d) * 1.2; }
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let i = 0; i < puntos.length; i++) {
+      for (let j = i + 1; j < puntos.length; j++) {
+        const a = puntos[i], b = puntos[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 130) {
+          ctx.globalAlpha = (1 - d / 130) * 0.22;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    if (!sinMovimiento) requestAnimationFrame(dibujar);
+  }
+  addEventListener("resize", redimensionar);
+  addEventListener("mousemove", (e) => {
+    raton = { x: e.clientX, y: e.clientY };
+    luz.style.left = e.clientX + "px"; luz.style.top = e.clientY + "px";
+  });
+  redimensionar();
+  dibujar();
+
+  /* ---------- Copiar correo ---------- */
+  $("#copiarCorreo").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(CORREO); toast("📋 Correo copiado"); }
+    catch { location.href = "mailto:" + CORREO; }
+  });
+
+  /* ---------- Formulario (abre el correo) ---------- */
+  $("#formContacto").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = new FormData(e.target);
+    const cuerpo = d.get("mensaje") + "\n\n— " + d.get("nombre");
+    location.href = "mailto:" + CORREO + "?subject=" + encodeURIComponent(d.get("asunto")) + "&body=" + encodeURIComponent(cuerpo);
+    toast("✉️ Abriendo tu correo…");
+  });
+
+  /* ---------- Confeti ---------- */
+  function confeti() {
+    if (sinMovimiento) return toast("🎉 ¡Fiesta!");
+    const colores = ["#38bdf8", "#f59e0b", "#34d399", "#f472b6", "#a78bfa", "#facc15"];
+    for (let i = 0; i < 120; i++) {
+      const c = document.createElement("div");
+      c.className = "confeti";
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = colores[i % colores.length];
+      c.style.animationDuration = 2 + Math.random() * 2.5 + "s";
+      c.style.animationDelay = Math.random() * 0.6 + "s";
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5500);
+    }
+  }
+
+  /* ---------- Terminal ---------- */
+  const salida = $("#termSalida");
+  const entrada = $("#termEntrada");
+  const cuerpoTerm = $("#termCuerpo");
+  const historial = [];
+  let hi = 0;
+  function linea(texto, clase) {
+    salida.appendChild(crear("div", clase || "", texto));
+    cuerpoTerm.scrollTop = cuerpoTerm.scrollHeight;
+  }
+  const chistes = [
+    "¿Por qué el programador usa lentes? Porque no podía C#. 🤓",
+    "Hay 10 tipos de personas: las que entienden binario y las que no.",
+    "Mi código funciona y no sé por qué. Mi código no funciona y no sé por qué. 🤷",
+    "Un SQL entra a un bar, se acerca a dos mesas y pregunta: ¿puedo hacer un JOIN?",
+    "¿Cuántos programadores hacen falta para cambiar un foco? Ninguno, es problema de hardware.",
+  ];
+  const comandos = {
+    ayuda: () =>
+      "Comandos disponibles:\n" +
+      "  sobremi       quién soy\n" +
+      "  proyectos     lista de proyectos\n" +
+      "  abrir <n>     detalles del proyecto n\n" +
+      "  habilidades   mi stack\n" +
+      "  contacto      cómo escribirme\n" +
+      "  github        abre mi GitHub\n" +
+      "  tema          cambia claro/oscuro\n" +
+      "  chiste        un chiste de programadores\n" +
+      "  cafe          ☕\n" +
+      "  fiesta        🎉\n" +
+      "  fecha         fecha y hora\n" +
+      "  limpiar       limpia la pantalla",
+    sobremi: () => "Alexander Octavio Molina Gonzalez\nEstudiante de TI · Santa Rosa, El Oro, Ecuador 🇪🇨\nMeta: tener mi propia empresa de tecnología.",
+    proyectos: () => PROYECTOS.map((p, i) => `  [${i + 1}] ${p.titulo} (${p.anio})`).join("\n") + "\nUsa: abrir 1",
+    abrir: (n) => {
+      const p = PROYECTOS[Number(n) - 1];
+      if (!p) return ["Uso: abrir <número>. Mira la lista con 'proyectos'.", "err"];
+      abrirModal(p);
+      return ["Abriendo " + p.titulo + "…", "ok"];
+    },
+    habilidades: () => "Lenguajes:   Java · SQL · HTML · CSS · JavaScript\nHerramientas: NetBeans · VS Code · Git · Figma\nConceptos:   MVC · DAO · Persistencia en CSV",
+    contacto: () => "📧 " + CORREO + "\n💼 github.com/Octavio580",
+    github: () => { open("https://github.com/Octavio580", "_blank", "noopener"); return ["Abriendo GitHub…", "ok"]; },
+    tema: () => ["Tema cambiado a " + cambiarTema(), "ok"],
+    chiste: () => chistes[Math.floor(Math.random() * chistes.length)],
+    cafe: () => "    ( (\n     ) )\n  ........\n  |      |]\n  \\      /\n   `----'\nCafé servido. Ahora sí, a programar. ☕",
+    fiesta: () => { confeti(); return ["🎉 ¡Que empiece la fiesta!", "ok"]; },
+    fecha: () => new Date().toLocaleString("es-EC", { dateStyle: "full", timeStyle: "short" }),
+    sudo: () => ["Buen intento, pana. No tienes permisos de root aquí 😏", "err"],
+    hola: () => "¡Qué más, ñaño! Escribe 'ayuda' para ver qué puedo hacer.",
+  };
+  comandos.help = comandos.ayuda;
+  comandos.clear = comandos.limpiar = () => { salida.replaceChildren(); return null; };
+  comandos.ls = comandos.proyectos;
+  comandos.whoami = comandos.sobremi;
+
+  function ejecutar(txt) {
+    const limpio = txt.trim();
+    linea("$ " + limpio, "cmd");
+    if (!limpio) return;
+    historial.push(limpio); hi = historial.length;
+    const [cmd, ...args] = limpio.split(/\s+/);
+    const fn = comandos[cmd.toLowerCase()];
+    if (!fn) return linea(`Comando no encontrado: ${cmd}. Prueba 'ayuda'.`, "err");
+    const r = fn(...args);
+    if (r == null) return;
+    Array.isArray(r) ? linea(r[0], r[1]) : linea(r);
+  }
+  linea("Bienvenido a RussexTech OS v2.0 🌴", "ok");
+  linea("Escribe 'ayuda' para ver los comandos.");
+  entrada.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { ejecutar(entrada.value); entrada.value = ""; }
+    else if (e.key === "ArrowUp" && historial.length) { hi = Math.max(0, hi - 1); entrada.value = historial[hi]; e.preventDefault(); }
+    else if (e.key === "ArrowDown") { hi = Math.min(historial.length, hi + 1); entrada.value = historial[hi] || ""; }
+    else if (e.key === "Tab") {
+      e.preventDefault();
+      const m = Object.keys(comandos).filter((k) => k.startsWith(entrada.value.toLowerCase()));
+      if (m.length === 1) entrada.value = m[0];
+      else if (m.length > 1) linea(m.join("  "));
+    }
+  });
+  cuerpoTerm.addEventListener("click", () => { if (!getSelection().toString()) entrada.focus({ preventScroll: true }); });
+
+  /* ---------- Código Konami ---------- */
+  const konami = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+  let ki = 0;
+  addEventListener("keydown", (e) => {
+    if (e.target === entrada) return;
+    ki = e.key.toLowerCase() === konami[ki].toLowerCase() ? ki + 1 : (e.key === konami[0] ? 1 : 0);
+    if (ki === konami.length) { ki = 0; confeti(); toast("🎮 ¡Código Konami desbloqueado!"); }
+  });
+
+  $("#anio").textContent = new Date().getFullYear();
+})();
