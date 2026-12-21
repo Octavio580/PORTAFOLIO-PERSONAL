@@ -419,10 +419,53 @@
       },
     };
   })();
+  /* Si existe musica/fondo.mp3 se usa esa canción; si no, suena el sintetizador. */
+  const Cancion = (function () {
+    const audio = new Audio("musica/fondo.mp3");
+    audio.loop = true; audio.preload = "none"; audio.volume = 0;
+    let sonando = false, fade;
+    function volumen(destino, ms) {
+      clearInterval(fade);
+      const inicio = audio.volume, t0 = performance.now();
+      return new Promise((ok) => {
+        fade = setInterval(() => {
+          const k = Math.min((performance.now() - t0) / ms, 1);
+          audio.volume = Math.max(0, Math.min(1, inicio + (destino - inicio) * k));
+          if (k === 1) { clearInterval(fade); ok(); }
+        }, 40);
+      });
+    }
+    return {
+      get sonando() { return sonando; },
+      async alternar() {
+        sonando = !sonando;
+        if (sonando) {
+          await audio.play();
+          volumen(0.45, 1500);
+        } else {
+          await volumen(0, 600);
+          if (!sonando) audio.pause();
+        }
+        return sonando;
+      },
+    };
+  })();
+  let usarCancion = true;
+  const Reproductor = {
+    get sonando() { return usarCancion ? Cancion.sonando : Musica.sonando; },
+    async alternar() {
+      if (usarCancion) {
+        try { return await Cancion.alternar(); }
+        catch (e) { usarCancion = false; }
+      }
+      return Musica.alternar();
+    },
+  };
+
   const btnMusica = $("#btnMusica");
   async function alternarMusica() {
     try {
-      const on = await Musica.alternar();
+      const on = await Reproductor.alternar();
       btnMusica.setAttribute("aria-pressed", String(on));
       btnMusica.setAttribute("aria-label", on ? "Apagar música de fondo" : "Encender música de fondo");
       toast(on ? "♪ Música activada" : "♪ Música en pausa");
@@ -480,7 +523,7 @@
     cafe: () => "    ( (\n     ) )\n  ........\n  |      |]\n  \\      /\n   `----'\nCafé servido. Ahora sí, a programar. ☕",
     fiesta: () => { confeti(); return ["🎉 ¡Que empiece la fiesta!", "ok"]; },
     fecha: () => new Date().toLocaleString("es-EC", { dateStyle: "full", timeStyle: "short" }),
-    musica: () => { const antes = Musica.sonando; alternarMusica(); return [antes ? "♪ Apagando música…" : "♪ Encendiendo música…", "ok"]; },
+    musica: () => { const antes = Reproductor.sonando; alternarMusica(); return [antes ? "♪ Apagando música…" : "♪ Encendiendo música…", "ok"]; },
     sudo: () => ["Buen intento, pana. No tienes permisos de root aquí 😏", "err"],
     hola: () => "¡Qué más, ñaño! Escribe 'ayuda' para ver qué puedo hacer.",
   };
