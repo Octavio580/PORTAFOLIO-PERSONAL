@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-tema="oscuro">
+<html lang="es" data-tema="claro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,92 +7,78 @@
   <meta name="description" content="Portafolio de Alexander Octavio Molina Gonzalez, desarrollador de software y estudiante de TI de Santa Rosa, El Oro, Ecuador.">
   <meta property="og:title" content="Alexander Molina | Desarrollador de Software">
   <meta property="og:description" content="Proyectos en Java, web y diseño. Santa Rosa, El Oro, Ecuador.">
-  <meta name="theme-color" content="#f7f3ea">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b1020'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%2338bdf8' font-family='monospace' font-weight='700'>AM</text></svg>">
+  <meta name="theme-color" content="#f3eee4">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f3eee4'/><path d='M50 8 92 50 50 92 8 50Z' fill='none' stroke='%23a67c1e' stroke-width='6'/><text x='50' y='63' font-size='34' text-anchor='middle' fill='%23a67c1e' font-family='serif' font-weight='700'>AM</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Runic&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Runic&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilo.css">
   <script>
-    // Aplica el tema guardado antes de pintar, para que no parpadee
     (function () {
-      var t = localStorage.getItem("tema");
-      if (!t) t = "claro"; // el tema imperial blanco y dorado es el principal
-      document.documentElement.dataset.tema = t;
+      var t = null;
+      try { t = localStorage.getItem("tema"); } catch (e) {}
+      document.documentElement.dataset.tema = t || "claro";
     })();
   </script>
 </head>
 
 <body>
+  <!-- Arranque -->
   <div class="arranque" id="arranque" aria-hidden="true">
-    <div class="arranque-anillo"><span></span><span></span><span></span><svg class="arranque-runas" viewBox="0 0 220 220"><defs><path id="ra" d="M110,110 m-96,0 a96,96 0 1,1 192,0 a96,96 0 1,1 -192,0"/></defs><text font-size="13" letter-spacing="6"><textPath href="#ra">ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ</textPath></text></svg></div>
+    <div class="arranque-anillo"><span></span><span></span><span></span>
+      <svg class="arranque-runas" viewBox="0 0 220 220"><defs><path id="ra" d="M110,110 m-96,0 a96,96 0 1,1 192,0 a96,96 0 1,1 -192,0"/></defs><text font-size="13" letter-spacing="6"><textPath href="#ra">ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ</textPath></text></svg>
+    </div>
     <pre class="arranque-log" id="arranqueLog"></pre>
-    <p class="arranque-saltar">Toca o pulsa una tecla para saltar</p>
+    <p class="arranque-saltar">Toca o pulsa una tecla para entrar</p>
   </div>
-  <div class="scan" aria-hidden="true"></div>
-  <div class="barra-progreso" id="barraProgreso"></div>
+
   <canvas id="fondo" aria-hidden="true"></canvas>
   <div class="cursor-luz" id="cursorLuz" aria-hidden="true"></div>
+  <div class="cortinas" aria-hidden="true"><i></i><i></i></div>
 
-  <!-- Navegación -->
-  <nav id="nav">
-    <div class="container nav-inner">
-      <a href="#inicio" class="logo">&lt;RussexTech /&gt;</a>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#sobre-mi">Sobre mí</a></li>
-        <li><a href="#habilidades">Habilidades</a></li>
-        <li><a href="#proyectos">Proyectos</a></li>
-        <li><a href="#terminal">Terminal</a></li>
-        <li><a href="#contacto">Contacto</a></li>
-      </ul>
-      <div class="nav-acciones">
-        <button class="btn-icono btn-musica" id="btnMusica" aria-label="Encender música de fondo" aria-pressed="false" title="Música de fondo">
-          <span class="ecualizador" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
-        <button class="btn-icono" id="btnTema" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
-          <span class="icono-sol">☀️</span><span class="icono-luna">🌙</span>
-        </button>
-        <button class="btn-icono menu-movil" id="btnMenu" aria-label="Abrir menú" aria-expanded="false">☰</button>
-      </div>
+  <!-- Barra superior -->
+  <header class="corona" id="nav">
+    <a href="#inicio" class="logo" aria-label="Ir al inicio"><span class="rombo"></span>RussexTech</a>
+    <p class="dominio-actual"><small>Dominio</small> <b id="dominioActual">I · El Origen</b></p>
+    <div class="nav-acciones">
+      <button class="btn-icono btn-musica" id="btnMusica" aria-label="Encender música de fondo" aria-pressed="false" title="Música de fondo">
+        <span class="ecualizador" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <button class="btn-icono" id="btnTema" aria-label="Cambiar entre mármol y obsidiana" title="Mármol / Obsidiana">
+        <span class="icono-sol">☀</span><span class="icono-luna">☾</span>
+      </button>
     </div>
-  </nav>
+  </header>
 
-  <main>
-    <!-- Portada -->
-    <section id="inicio" class="hero">
-      <div class="container hero-grid">
-        <div class="hero-texto">
-          <p class="saludo"><span class="punto-vivo"></span> ¡Qué más, bienvenido! · El trono del código</p>
-          <h1 class="glitch" data-texto="Alexander Octavio">Alexander Octavio<br><span class="degradado">Molina Gonzalez</span></h1>
-          <p class="rol">
-            <span class="prompt">&gt;</span> <span id="escritura"></span><span class="cursor-texto">|</span>
-          </p>
-          <p class="descripcion">
-            Estudiante de Tecnologías de la Información desde Santa Rosa, El Oro, Ecuador 🇪🇨.
-            Construyo software que resuelve problemas reales, una línea de código a la vez.
-          </p>
+  <!-- El mundo: dominios uno al lado del otro -->
+  <main class="mundo" id="mundo" tabindex="-1">
+
+    <!-- I · El Origen -->
+    <section id="inicio" class="dominio d-origen" data-nombre="I · El Origen">
+      <div class="dominio-marco origen-grid">
+        <div class="origen-texto">
+          <p class="sello"><span class="rombo"></span> ¡Qué más, bienvenido a mis dominios!</p>
+          <h1 class="nombre">
+            <span class="linea">Alexander</span>
+            <span class="linea">Octavio</span>
+            <span class="linea oro">Molina</span>
+            <span class="linea oro">Gonzalez</span>
+          </h1>
+          <p class="rol"><span class="prompt">❯</span> <span id="escritura"></span><span class="cursor-texto">|</span></p>
+          <p class="descripcion">Estudiante de Tecnologías de la Información desde Santa Rosa, El Oro, Ecuador. Construyo software que resuelve problemas reales, una línea de código a la vez.</p>
           <div class="cta">
-            <a href="#proyectos" class="btn btn-primario">Ver proyectos</a>
-            <a href="#contacto" class="btn btn-secundario">Hablemos</a>
-          </div>
-          <div class="redes">
-            <a href="https://github.com/Octavio580" target="_blank" rel="noopener" aria-label="GitHub">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
-            </a>
-            <a href="mailto:octaviomolina580@gmail.com" aria-label="Correo">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
-            </a>
+            <a href="#proyectos" class="btn btn-primario">Ver mis reinos</a>
+            <a href="#contacto" class="btn btn-secundario">Enviar emisario</a>
           </div>
         </div>
-
-        <div class="hud-hero revelar">
-          <svg class="hud-anillos" viewBox="0 0 400 400" aria-hidden="true">
+        <div class="sigilo revelar" aria-hidden="true">
+          <svg class="anillos" viewBox="0 0 400 400">
             <defs>
               <path id="r1" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0"/>
               <path id="r2" d="M200,200 m-132,0 a132,132 0 1,1 264,0 a132,132 0 1,1 -264,0"/>
               <radialGradient id="nucleo" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stop-color="#fffdf5"/>
-                <stop offset="40%" stop-color="var(--primario)"/>
+                <stop offset="45%" stop-color="var(--oro)"/>
                 <stop offset="100%" stop-color="transparent"/>
               </radialGradient>
             </defs>
@@ -107,17 +93,32 @@
               <circle cx="200" cy="200" r="118" fill="none" stroke="currentColor" stroke-width="1"/>
             </g>
             <g class="giro g3">
-              <polygon points="200,90 295,255 105,255" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
-              <polygon points="200,310 105,145 295,145" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+              <rect x="115" y="115" width="170" height="170" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/>
+              <rect x="115" y="115" width="170" height="170" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7" transform="rotate(45 200 200)"/>
             </g>
-            <circle class="pulso" cx="200" cy="200" r="70" fill="url(#nucleo)" opacity=".3"/>
+            <g class="celosia">
+              <path d="M200 120 L260 200 L200 280 L140 200 Z M200 145 L240 200 L200 255 L160 200 Z M200 120 V280 M140 200 H260 M170 160 L230 240 M230 160 L170 240" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            </g>
+            <circle class="pulso" cx="200" cy="200" r="56" fill="url(#nucleo)" opacity=".45"/>
           </svg>
-          <div class="hud-dato d1"><b>PODER</b><span id="hudCpu">98%</span></div>
-          <div class="hud-dato d2"><b>CAFÉ</b><span>∞</span></div>
-          <div class="hud-dato d3"><b>LAT</b><span>-3.45° S</span></div>
-          <div class="hud-dato d4"><b>HORA EC</b><span id="hudHora">--:--</span></div>
-        <div class="hero-tarjeta" id="tarjetaCodigo">
-          <div class="ventana-barra"><span></span><span></span><span></span><em>Alexander.java</em></div>
+        </div>
+      </div>
+      <p class="pista-viaje">Desliza, usa la rueda o las flechas <span>→</span> para recorrer el mundo</p>
+    </section>
+
+    <!-- II · El Cronista -->
+    <section id="sobre-mi" class="dominio d-cronista" data-nombre="II · El Cronista">
+      <div class="dominio-marco">
+        <header class="dominio-titulo revelar"><span class="numeral">II</span><div><small>Dominio del</small><h2>Cronista</h2></div></header>
+        <div class="cronista-grid">
+          <div class="pergamino revelar">
+            <p>¡Qué tal! Soy Alexander, estudiante de <strong>Tecnologías de la Información</strong> en Santa Rosa, El Oro. Me dedico full a estudiar y crear soluciones tecnológicas que resuelvan problemas reales.</p>
+            <p>Mi pasión es el desarrollo de software, sobre todo en <strong>Java</strong> y sistemas empresariales, aunque también me gusta el lado web y el diseño de interfaces accesibles.</p>
+            <p>Mi objetivo es claro: convertirme en un <strong>programador de primera</strong> y algún día tener mi propia empresa de tecnología.</p>
+          </div>
+          <div class="cronista-lado">
+            <div class="tablilla revelar">
+              <div class="ventana-barra"><span></span><span></span><span></span><em>Alexander.java</em></div>
 <pre class="codigo"><code><span class="k">public class</span> <span class="t">Alexander</span> {
   <span class="k">String</span> ciudad = <span class="s">"Santa Rosa, El Oro"</span>;
   <span class="k">String</span>[] stack = {
@@ -130,127 +131,137 @@
     <span class="k">while</span> (cafe &gt; <span class="n">0</span>) aprender();
   }
 }</code></pre>
-        </div>
-        </div>
-      </div>
-      <a href="#sobre-mi" class="scroll-abajo" aria-label="Bajar"><span></span></a>
-    </section>
-
-    <!-- Sobre mí -->
-    <section id="sobre-mi">
-      <div class="container">
-        <h2 class="titulo-seccion revelar"><span class="num">[01]</span> Sobre mí</h2>
-        <div class="sobre-grid">
-          <div class="sobre-texto revelar">
-            <p>¡Qué tal! Soy Alexander, estudiante de <strong>Tecnologías de la Información</strong> en Santa Rosa, El Oro. Me dedico full a estudiar y crear soluciones tecnológicas que resuelvan problemas reales.</p>
-            <p>Mi pasión es el desarrollo de software, sobre todo en <strong>Java</strong> y sistemas empresariales, aunque también me gusta el lado web y el diseño de interfaces accesibles.</p>
-            <p>Mi objetivo es claro: convertirme en un <strong>programador de primera</strong> y algún día tener mi propia empresa de tecnología. Aprendo todos los días con tutoriales, documentación y, sobre todo, construyendo cosas.</p>
-          </div>
-          <div class="stats">
-            <div class="stat revelar"><span class="stat-num" data-contar="6">0</span><span class="stat-txt">Proyectos</span></div>
-            <div class="stat revelar"><span class="stat-num" data-contar="5">0</span><span class="stat-txt">Lenguajes y tecnologías</span></div>
-            <div class="stat revelar"><span class="stat-num" data-contar="100" data-sufijo="%">0</span><span class="stat-txt">Dedicación</span></div>
-            <div class="stat revelar"><span class="stat-num">∞</span><span class="stat-txt">Tazas de café</span></div>
+            </div>
+            <div class="stats">
+              <div class="stat revelar"><span class="stat-num" data-contar="6">0</span><span class="stat-txt">Reinos</span></div>
+              <div class="stat revelar"><span class="stat-num" data-contar="5">0</span><span class="stat-txt">Lenguajes</span></div>
+              <div class="stat revelar"><span class="stat-num" data-contar="100" data-sufijo="%">0</span><span class="stat-txt">Dedicación</span></div>
+              <div class="stat revelar"><span class="stat-num">∞</span><span class="stat-txt">Café</span></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Habilidades -->
-    <section id="habilidades">
-      <div class="container">
-        <h2 class="titulo-seccion revelar"><span class="num">[02]</span> Habilidades</h2>
-        <div class="habilidades-grid">
-          <article class="hab-card revelar inclinar">
-            <h3>💻 Lenguajes</h3>
-            <ul class="chips"><li>Java</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>SQL</li></ul>
-          </article>
-          <article class="hab-card revelar inclinar">
-            <h3>🛠️ Herramientas</h3>
-            <ul class="chips"><li>NetBeans</li><li>VS Code</li><li>Git &amp; GitHub</li><li>GitHub Pages</li><li>Apache POI</li><li>Excel / Sheets</li></ul>
-          </article>
-          <article class="hab-card revelar inclinar">
-            <h3>🎨 Diseño & UI/UX</h3>
-            <ul class="chips"><li>Figma</li><li>Swing / JFrame</li><li>Diseño accesible</li><li>Logos digitales</li><li>Adobe CC</li></ul>
-          </article>
-          <article class="hab-card revelar inclinar">
-            <h3>📊 Datos</h3>
-            <ul class="chips"><li>Patrón DAO</li><li>Arquitectura MVC</li><li>CSV y archivos</li><li>MySQL</li><li>JasperReports</li><li>Validación</li></ul>
-          </article>
+    <!-- III · El Arsenal -->
+    <section id="habilidades" class="dominio d-arsenal" data-nombre="III · El Arsenal">
+      <div class="dominio-marco">
+        <header class="dominio-titulo revelar"><span class="numeral">III</span><div><small>Dominio del</small><h2>Arsenal</h2></div></header>
+        <div class="arsenal">
+          <article class="estandarte revelar"><span class="runa">ᛏ</span><h3>Lenguajes</h3><ul class="chips"><li>Java</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>SQL</li></ul></article>
+          <article class="estandarte revelar"><span class="runa">ᚱ</span><h3>Herramientas</h3><ul class="chips"><li>NetBeans</li><li>VS Code</li><li>Git &amp; GitHub</li><li>GitHub Pages</li><li>Apache POI</li><li>Excel / Sheets</li></ul></article>
+          <article class="estandarte revelar"><span class="runa">ᛉ</span><h3>Diseño &amp; UI/UX</h3><ul class="chips"><li>Figma</li><li>Swing / JFrame</li><li>Diseño accesible</li><li>Logos digitales</li><li>Adobe CC</li></ul></article>
+          <article class="estandarte revelar"><span class="runa">ᛟ</span><h3>Datos</h3><ul class="chips"><li>Patrón DAO</li><li>Arquitectura MVC</li><li>CSV y archivos</li><li>MySQL</li><li>JasperReports</li><li>Validación</li></ul></article>
         </div>
       </div>
     </section>
 
-    <!-- Proyectos -->
-    <section id="proyectos">
-      <div class="container">
-        <h2 class="titulo-seccion revelar"><span class="num">[03]</span> Proyectos</h2>
-        <div class="filtros revelar" role="tablist" aria-label="Filtrar proyectos">
+    <!-- IV · Los Reinos -->
+    <section id="proyectos" class="dominio d-reinos" data-nombre="IV · Los Reinos">
+      <div class="dominio-marco">
+        <header class="dominio-titulo revelar"><span class="numeral">IV</span><div><small>Reinos</small><h2>Conquistados</h2></div></header>
+        <div class="filtros revelar" role="group" aria-label="Filtrar proyectos">
           <button class="filtro activo" data-filtro="todos">Todos</button>
           <button class="filtro" data-filtro="web">Web</button>
           <button class="filtro" data-filtro="escritorio">Escritorio</button>
           <button class="filtro" data-filtro="academico">Académicos</button>
         </div>
         <div class="proyectos-grid" id="gridProyectos"></div>
-        <p class="mas-github revelar">¿Quieres ver más? Todo mi código está en <a href="https://github.com/Octavio580" target="_blank" rel="noopener">github.com/Octavio580</a></p>
       </div>
     </section>
 
-    <!-- Terminal -->
-    <section id="terminal">
-      <div class="container">
-        <h2 class="titulo-seccion revelar"><span class="num">[04]</span> Terminal</h2>
-        <p class="sub revelar">Juega un rato. Escribe <code>ayuda</code> y dale Enter.</p>
+    <!-- V · El Oráculo -->
+    <section id="terminal" class="dominio d-oraculo" data-nombre="V · El Oráculo">
+      <div class="dominio-marco">
+        <header class="dominio-titulo revelar"><span class="numeral">V</span><div><small>Consulta al</small><h2>Oráculo</h2></div></header>
+        <p class="sub revelar">Escribe <code>ayuda</code> y dale Enter.</p>
         <div class="term revelar" id="term">
-          <div class="ventana-barra"><span></span><span></span><span></span><em>alexander@russextech: ~</em></div>
+          <div class="ventana-barra"><span></span><span></span><span></span><em>oraculo@russextech: ~</em></div>
           <div class="term-cuerpo" id="termCuerpo">
             <div id="termSalida" aria-live="polite"></div>
             <label class="term-linea">
-              <span class="term-prompt">alexander@russextech:~$</span>
-              <input id="termEntrada" type="text" autocomplete="off" spellcheck="false" aria-label="Comando de la terminal">
+              <span class="term-prompt">oraculo@russextech:~$</span>
+              <input id="termEntrada" type="text" autocomplete="off" spellcheck="false" aria-label="Comando del oráculo">
             </label>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Contacto -->
-    <section id="contacto">
-      <div class="container">
-        <h2 class="titulo-seccion revelar"><span class="num">[05]</span> Contacto</h2>
+    <!-- VI · La Embajada -->
+    <section id="contacto" class="dominio d-embajada" data-nombre="VI · La Embajada">
+      <div class="dominio-marco">
+        <header class="dominio-titulo revelar"><span class="numeral">VI</span><div><small>Envía un</small><h2>Emisario</h2></div></header>
         <div class="contacto-grid">
           <div class="revelar">
             <p class="contacto-intro">¿Tienes un proyecto en mente o quieres colaborar? ¡Dale, hablemos! Siempre estoy abierto a nuevas oportunidades y desafíos.</p>
             <div class="contacto-items">
-              <button class="contacto-item" id="copiarCorreo" data-correo="octaviomolina580@gmail.com">
-                <span>📧</span><span>octaviomolina580@gmail.com</span><small>Copiar</small>
-              </button>
-              <a class="contacto-item" href="https://github.com/Octavio580" target="_blank" rel="noopener">
-                <span>💼</span><span>github.com/Octavio580</span><small>Abrir</small>
-              </a>
-              <div class="contacto-item"><span>📍</span><span>Santa Rosa, El Oro, Ecuador</span></div>
+              <button class="contacto-item" id="copiarCorreo" data-correo="octaviomolina580@gmail.com"><span>✉</span><span>octaviomolina580@gmail.com</span><small>Copiar</small></button>
+              <a class="contacto-item" href="https://github.com/Octavio580" target="_blank" rel="noopener"><span>⚜</span><span>github.com/Octavio580</span><small>Abrir</small></a>
+              <div class="contacto-item"><span>⌖</span><span>Santa Rosa, El Oro, Ecuador</span></div>
             </div>
           </div>
           <form class="formulario revelar" id="formContacto">
-            <label>Tu nombre<input name="nombre" required maxlength="80"></label>
-            <label>Asunto<input name="asunto" required maxlength="120"></label>
-            <label>Mensaje<textarea name="mensaje" rows="5" required maxlength="2000"></textarea></label>
-            <button class="btn btn-primario" type="submit">Enviar mensaje ✉️</button>
+            <label>Tu nombre<input id="fNombre" name="nombre" required maxlength="80"></label>
+            <label>Asunto<input id="fAsunto" name="asunto" required maxlength="120"></label>
+            <label>Mensaje<textarea id="fMensaje" name="mensaje" rows="4" required maxlength="2000"></textarea></label>
+            <button class="btn btn-primario" type="submit">Enviar emisario</button>
             <small class="nota">Se abrirá tu app de correo con el mensaje listo.</small>
           </form>
         </div>
       </div>
     </section>
+
+    <!-- VII · El Trono -->
+    <section id="trono" class="dominio d-trono" data-nombre="VII · El Trono">
+      <div class="trono-escena">
+        <div class="trono-respaldo" aria-hidden="true">
+          <svg viewBox="0 0 300 420" preserveAspectRatio="xMidYMid meet">
+            <g fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M40 420 V120 L150 10 L260 120 V420"/>
+              <path d="M70 420 V135 L150 50 L230 135 V420"/>
+              <path d="M150 50 V200 M100 110 L200 210 M200 110 L100 210 M150 80 L190 120 L150 160 L110 120 Z M150 100 L170 120 L150 140 L130 120 Z"/>
+              <path d="M95 230 H205 M95 260 H205 M95 290 H205 M120 230 V290 M150 230 V290 M180 230 V290"/>
+            </g>
+          </svg>
+        </div>
+        <figure class="trono-figura revelar" id="tronoFigura">
+          <img id="tronoImg" alt="El emperador en su trono" hidden>
+          <figcaption>
+            <span class="numeral">VII</span>
+            <h2>El Trono</h2>
+            <p>Todo dominio necesita quien lo gobierne. Aquí termina el recorrido, y aquí empieza lo que sigue.</p>
+            <a href="#inicio" class="btn btn-secundario">Volver al origen</a>
+          </figcaption>
+        </figure>
+      </div>
+      <footer class="pie">
+        <p>© <span id="anio">2026</span> Alexander Octavio Molina Gonzalez · Forjado con código y café en El Oro</p>
+        <p class="pista">Psst… prueba el código Konami ↑↑↓↓←→←→BA</p>
+      </footer>
+    </section>
   </main>
 
-  <footer>
-    <div class="container">
-      <p>© <span id="anio">2026</span> Alexander Octavio Molina Gonzalez · Hecho con código y café en El Oro 🌴</p>
-      <p class="pista">Psst… prueba el código Konami ↑↑↓↓←→←→BA</p>
-    </div>
-  </footer>
+  <!-- Mapa de dominios -->
+  <nav class="mapa" aria-label="Mapa de dominios">
+    <svg class="mapa-svg" viewBox="0 0 700 60" preserveAspectRatio="none" aria-hidden="true">
+      <path class="mapa-costa" d="M0 30 Q 50 8 100 26 T 200 22 T 300 34 T 400 18 T 500 30 T 600 20 T 700 30"/>
+    </svg>
+    <ol class="mapa-lista" id="mapaLista">
+      <li><a href="#inicio" data-i="0"><span class="r">ᚠ</span><b>Origen</b></a></li>
+      <li><a href="#sobre-mi" data-i="1"><span class="r">ᚱ</span><b>Cronista</b></a></li>
+      <li><a href="#habilidades" data-i="2"><span class="r">ᛏ</span><b>Arsenal</b></a></li>
+      <li><a href="#proyectos" data-i="3"><span class="r">ᛉ</span><b>Reinos</b></a></li>
+      <li><a href="#terminal" data-i="4"><span class="r">ᚨ</span><b>Oráculo</b></a></li>
+      <li><a href="#contacto" data-i="5"><span class="r">ᛗ</span><b>Embajada</b></a></li>
+      <li><a href="#trono" data-i="6"><span class="r">ᛟ</span><b>Trono</b></a></li>
+    </ol>
+    <div class="mapa-progreso"><i id="barraProgreso"></i></div>
+  </nav>
 
-  <!-- Detalle de proyecto -->
+  <button class="flecha flecha-izq" id="flechaIzq" aria-label="Dominio anterior">‹</button>
+  <button class="flecha flecha-der" id="flechaDer" aria-label="Dominio siguiente">›</button>
+
   <dialog id="modal" class="modal" aria-labelledby="modalTitulo">
     <button class="modal-cerrar" id="modalCerrar" aria-label="Cerrar">✕</button>
     <div class="modal-icono" id="modalIcono"></div>

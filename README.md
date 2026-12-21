@@ -4,17 +4,13 @@ Página personal con mis proyectos. Es un sitio estático (HTML, CSS y JavaScrip
 
 ## Lo que trae
 
-- Estilo imperial en blanco y dorado: tipografía Cinzel, oro metálico, anillos de runas que giran y pantalla de arranque
-- Música de fondo con botón para encender/apagar: si existe `musica/fondo.mp3` suena esa canción; si no, un ambiente sci-fi sintetizado en el navegador
-- Tema claro / oscuro que se recuerda entre visitas
-- Fondo de partículas que reacciona al mouse y luz que sigue el cursor
-- Texto que se escribe solo en la portada
-- Proyectos con filtros (Web, Escritorio, Académicos) y ventana de detalles
-- Terminal interactiva (`ayuda`, `proyectos`, `abrir 1`, `chiste`, `cafe`, `fiesta`…) con historial y autocompletado con Tab
-- Formulario de contacto que abre el correo con el mensaje listo y botón para copiar el correo
-- Contadores animados, aparición al hacer scroll, barra de progreso de lectura
-- Código Konami escondido 🎮
-- Responsive y respeta "reducir movimiento" del sistema
+- **Mapa de dominios en horizontal**: la página no se lee de arriba a abajo. Son siete dominios uno al lado del otro (Origen, Cronista, Arsenal, Reinos, Oráculo, Embajada y Trono) que se recorren con la rueda del mouse, las flechas del teclado, deslizando en el celular o tocando el mapa de abajo
+- Estética de sala del trono: mármol blanco, oro metálico, celosía dorada, anillos de runas que giran y tipografía Cinzel
+- Tema mármol (claro) y obsidiana (oscuro)
+- Pantalla de arranque con anillo de runas
+- **El Trono**: el último dominio muestra la imagen `img/trono.jpg` si existe; si no, se ve el respaldo dorado del trono
+- Música de fondo que arranca sola (o con la primera interacción si el navegador la bloquea): suena `musica/fondo.mp3` si existe, si no, un ambiente sintetizado
+- Proyectos con filtros y ventana de detalles, terminal del Oráculo (`ayuda`, `mapa`, `ir 4`, `trono`, `chiste`, `fiesta`…), formulario de contacto y código Konami
 
 ## Archivos
 
@@ -24,6 +20,10 @@ Página personal con mis proyectos. Es un sitio estático (HTML, CSS y JavaScrip
 | `estilo.css` | Estilos y temas |
 | `proyectos.js` | **Tus proyectos.** Aquí agregas, quitas o editas proyectos |
 | `app.js` | Toda la interactividad |
+
+## Poner tu imagen en el Trono
+
+Sube una imagen con el nombre `trono.jpg` a la carpeta `img/` del repositorio.
 
 ## Agregar un proyecto
 
